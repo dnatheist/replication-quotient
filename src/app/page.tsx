@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RqDistribution } from "@/components/RqDistribution";
 
 export default function HomePage() {
   return (
@@ -40,6 +41,20 @@ export default function HomePage() {
             never mixes the two. The site points to repositories, preprint servers and open publishing routes.
           </p>
         </article>
+      </section>
+
+      <section className="home-benchmark" aria-labelledby="replication-question">
+        <div className="home-benchmark-copy">
+          <h2 id="replication-question">How readily can your work be replicated?</h2>
+          <p>
+            The curve is the spread of RQ scores in the current benchmark. The solid line is the mean. The dashed lines mark one
+            standard deviation either side of that mean.
+          </p>
+          <p>
+            <Link href="/score">Score a paper</Link> to see where a draft sits on this scale.
+          </p>
+        </div>
+        <RqDistribution />
       </section>
 
       <h2>Why replicability matters</h2>
