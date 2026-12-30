@@ -7,7 +7,7 @@ const links = [
   ["/", "Home"],
   ["/score", "Score a paper"],
   ["/how-it-works", "How RQ works"],
-  ["/improve", "Improve replicability"],
+  ["/improve", "Improve replication"],
   ["/open-science", "Open science"],
   ["/integrity", "Research integrity"],
   ["/contribute", "Contribute"],

@@ -1,11 +1,11 @@
 import { improveLinks } from "@/lib/site-links";
 
-export const metadata = { title: "Improve replicability" };
+export const metadata = { title: "Improve replication" };
 
 export default function ImprovePage() {
   return (
     <>
-      <h1>Improve replicability</h1>
+      <h1>Improve replication</h1>
       <p className="lede">
         Small reporting choices make a paper easier to repeat. Use the checklist that fits the study, share the data and code,
         and write the methods so a reader does not have to guess.
