@@ -1,0 +1,668 @@
+{
+  "rubric_version": "rq-blind-2",
+  "title": "Replication Quotient rubric",
+  "updated": "2026-12-29",
+  "question": "Could an honest reader reproduce this paper's Results from its Materials and Methods and its supplements? RQ does not judge whether the finding is true, important or novel.\n",
+  "formula": {
+    "name": "iq-style",
+    "mean": 100,
+    "sd": 15,
+    "expression": "RQ = 100 + 15 × (core − M) / S",
+    "rounding": 1
+  },
+  "check_points": {
+    "yes": 1,
+    "partial": 0.5,
+    "no": 0
+  },
+  "level_thresholds": [
+    {
+      "min_share": 0.85,
+      "label": "full"
+    },
+    {
+      "min_share": 0.6,
+      "label": "two_thirds"
+    },
+    {
+      "min_share": 0.3,
+      "label": "third"
+    },
+    {
+      "min_share": 0,
+      "label": "zero"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "key": "C1_design_sampling",
+      "name": "Design and sampling",
+      "max": 20,
+      "levels": {
+        "zero": 0,
+        "third": 7,
+        "two_thirds": 13,
+        "full": 20
+      },
+      "anchors": "0 = design, sites, dates or replication cannot be recovered. Partial = mostly described, but replication, timing or unit of analysis is missing. Full = design, sites or units, dates, replication and treatments are all stated.",
+      "checks": [
+        {
+          "id": "C1a",
+          "prompt": "Study design stated (experiment, survey, monitoring, modelling and so on), with treatments or comparisons named."
+        },
+        {
+          "id": "C1b",
+          "prompt": "Sites, plots or experimental units identified (location or description). Partial if some sites are described and others are not, or only a region is named.",
+          "detail_check": true
+        },
+        {
+          "id": "C1c",
+          "prompt": "Dates or period of data collection stated. Yes if the year and month or season are given; partial if only the year is given; no if no time is given.",
+          "detail_check": true,
+          "na_allowed": true,
+          "na_when": "Laboratory or simulation studies where calendar dates do not affect the procedure."
+        },
+        {
+          "id": "C1d",
+          "prompt": "Replication stated (number of replicates or samples per group or site).",
+          "detail_check": true
+        },
+        {
+          "id": "C1e",
+          "prompt": "Unit of analysis clear (what counts as one independent observation).",
+          "rules": "yes: the paper makes clear which units are independent and how many there are, and the analysis treats those units as the replicates. partial: the units are identifiable, but it is unclear whether repeated measures, subsamples or nested samples were treated as independent, or the paper uses subsamples as replicates without saying so. no: the design is pseudoreplicated and the analysis treats non-independent observations as independent replicates. If the paper acknowledges the pseudoreplication or treats the shared unit correctly, score partial rather than no.\n"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "key": "C2_procedures_measurements",
+      "name": "Procedures and measurements",
+      "max": 20,
+      "levels": {
+        "zero": 0,
+        "third": 7,
+        "two_thirds": 13,
+        "full": 20
+      },
+      "anchors": "0 = key steps missing. Partial = main steps given, but some depend on unexplained references or omit settings. Full = procedures, materials, equipment and settings are specific enough to repeat.",
+      "checks": [
+        {
+          "id": "C2a",
+          "prompt": "Materials, organisms, samples or input data sources identified. Yes if each main material or data source is named with its source or provider; partial if named without source, or some missing; no if not identified.",
+          "detail_check": true
+        },
+        {
+          "id": "C2b",
+          "prompt": "Equipment, instruments or software used for measurement named, with key settings. Yes if named and key settings given; partial if named but key settings missing for some measurements; no if not named.",
+          "detail_check": true
+        },
+        {
+          "id": "C2c",
+          "prompt": "Key procedural steps described in order, with quantities, durations or conditions.",
+          "detail_check": true
+        },
+        {
+          "id": "C2d",
+          "prompt": "Procedures cited to other sources are summarised enough in the paper or supplements to follow, applying the one-link rule.",
+          "detail_check": true,
+          "rules": "Yes if every cited procedure is summarised or fully specified in a reachable source; partial if some cited procedures have no summary; no if key procedures are only cited with no summary anywhere reachable. Irreplaceable data: judge the description, not whether the data could be collected again."
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "key": "C3_analysis_specification",
+      "name": "Analysis specification",
+      "max": 20,
+      "levels": {
+        "zero": 0,
+        "third": 7,
+        "two_thirds": 13,
+        "full": 20
+      },
+      "anchors": "0 = analysis not described. Partial = tests named, but software, transformations or model terms missing, or Results use tests the Methods never mention. Full = tests, software and packages, transformations and model structure all given.",
+      "checks": [
+        {
+          "id": "C3a",
+          "prompt": "Statistical tests, models or analytical methods named."
+        },
+        {
+          "id": "C3b",
+          "prompt": "Software and packages named. Missing versions alone do not lower this below yes.",
+          "detail_check": true,
+          "na_allowed": true,
+          "na_when": "No software is needed for the analysis."
+        },
+        {
+          "id": "C3c",
+          "prompt": "Transformations, standardisations or filtering of data stated.",
+          "detail_check": true,
+          "na_allowed": true,
+          "na_when": "No transformation, standardisation or filtering is needed or used."
+        },
+        {
+          "id": "C3d",
+          "prompt": "Model structure stated (response, predictors, random effects, distance measure, or equivalent).",
+          "detail_check": true,
+          "na_allowed": true,
+          "na_when": "No model is fitted (for example only simple descriptive summaries)."
+        },
+        {
+          "id": "C3e",
+          "prompt": "Every analysis used in the Results is described in the Methods.",
+          "na_allowed": true,
+          "na_when": "The Results report no analyses.",
+          "rules": "Count the distinct analyses reported in the Results. yes: every one is named in the Methods or supplements. partial: at least one, but fewer than half, of the reported analyses is not described in the Methods or supplements. no: half or more of the reported analyses are not described, or the Methods describe no analysis at all. An analysis described in a supplement counts as described.\n"
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "key": "C4_results_traceable",
+      "name": "Results traceable to Methods",
+      "max": 15,
+      "levels": {
+        "zero": 0,
+        "third": 5,
+        "two_thirds": 10,
+        "full": 15
+      },
+      "anchors": "0 = Results cannot be tied to any described method. Partial = some results lack sample sizes or come from undescribed analyses. Full = every reported result follows a described method, with n and statistics.",
+      "checks": [
+        {
+          "id": "C4a",
+          "prompt": "Each reported result can be tied to a method described in the paper or supplements."
+        },
+        {
+          "id": "C4b",
+          "prompt": "Sample sizes are given with the results (in text, tables or figures, including supplements). Yes if n is given for all or nearly all reported results; partial if n is given for some results but missing for others; no if n is not given for the results.",
+          "detail_check": true
+        },
+        {
+          "id": "C4c",
+          "prompt": "Statistics are reported for the claims made (test statistics, p-values, intervals, fit measures or equivalent). For descriptive studies, the descriptive statistics shown are defined (for example mean ± SD or SE stated).",
+          "detail_check": true
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "key": "C5_method_link_depth",
+      "name": "Method-link depth",
+      "max": 10,
+      "levels": {
+        "zero": 0,
+        "third": 3,
+        "two_thirds": 7,
+        "full": 10
+      },
+      "anchors": "0 = a cited method points to another source that must also be read, or the link is broken. Partial = one link deep, but the source is paywalled or unchecked, or the paper gives no summary. Full = methods are in the paper, or cited once with a usable summary, and the source is self-contained.",
+      "checks": [
+        {
+          "id": "C5a",
+          "prompt": "Methods are self-contained in the paper or supplements, or each cited method is summarised in the paper."
+        },
+        {
+          "id": "C5b",
+          "prompt": "No cited method needs a second hop.",
+          "rules": "yes: the paper cites no outside method, or every cited method source that was opened is self-contained, or the paper summarises the cited method well enough that the source is not needed. partial: a cited method source was not opened, and the paper gives no usable summary. no: a cited method source that was opened sends the reader on to a further source for the method, or the link is broken.\n"
+        },
+        {
+          "id": "C5c",
+          "prompt": "Cited method sources are accessible and checked, or the in-paper summary makes checking unnecessary.",
+          "rules": "yes: the methods are fully in the paper or supplements, or every cited method that matters is summarised in the paper, or the cited source was opened and it gives the method. partial: a cited method that matters is not summarised, and the source was not or could not be opened. Also partial if the source is paywalled. no: a cited method link is broken, or the cited source does not contain the method. Do not answer no only because a source was not opened. Not opening a source gives at most partial. A repository link is not a method link.\n"
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "key": "C6_sample_size_support",
+      "name": "Sample size and statistical support",
+      "max": 15,
+      "levels": {
+        "zero": 0,
+        "third": 5,
+        "two_thirds": 10,
+        "full": 15
+      },
+      "anchors": "0 = significance claimed from very few independent observations, with no caveat. Partial = small n, but acknowledged or results kept descriptive. Full = n is adequate for the claims and uncertainty is reported. Descriptive studies that make no significance claims are not marked down here for low n.",
+      "checks": [
+        {
+          "id": "C6a",
+          "prompt": "Number of independent observations behind the key claims is stated. Count independent units, not subsamples.",
+          "detail_check": true,
+          "na_allowed": true,
+          "na_when": "Purely descriptive modelling or simulation with no observations."
+        },
+        {
+          "id": "C6b",
+          "prompt": "n is adequate for the significance claims made, or the study is descriptive only (exempt).",
+          "rules": "yes: the study is descriptive (exempt), or each key significance claim rests on at least 5 independent units per group being compared, or at least 10 independent units for a correlation or regression, and there is no pseudoreplication. partial: a key claim rests on 3 or 4 independent units per group (or 5 to 9 for a correlation or regression), or the design is pseudoreplicated but the authors acknowledge it or interpret results cautiously. no: a key significance claim rests on fewer than 3 independent units per group, or on pseudoreplication, with no acknowledgement. Do not mark na. A descriptive study gets yes.\n"
+        },
+        {
+          "id": "C6c",
+          "prompt": "Uncertainty is reported (SD, SE, CI, range or equivalent), or limits of small n are acknowledged. Yes if reported for the key results; partial if reported for some key results only; no if not reported.",
+          "detail_check": true
+        }
+      ]
+    }
+  ],
+  "openness": {
+    "max": 13,
+    "note": "Openness is reported beside RQ and never added to the core score or to RQ.",
+    "data": {
+      "label": "Data",
+      "choices": [
+        {
+          "points": 6,
+          "label": "Data in a public repository, including a repository link not yet checked."
+        },
+        {
+          "points": 5,
+          "label": "Supplements plus a database."
+        },
+        {
+          "points": 4,
+          "label": "Data in supplements."
+        },
+        {
+          "points": 3,
+          "label": "Raw sequences only, or partial data."
+        },
+        {
+          "points": 0,
+          "label": "No data available."
+        }
+      ]
+    },
+    "code": {
+      "label": "Code",
+      "choices": [
+        {
+          "points": 4,
+          "label": "Analysis code published, including a repository link not yet checked."
+        },
+        {
+          "points": 2,
+          "label": "Scripts partly shared."
+        },
+        {
+          "points": 0,
+          "label": "No code."
+        }
+      ]
+    },
+    "open_access": {
+      "label": "Open access",
+      "choices": [
+        {
+          "points": 3,
+          "label": "Open access."
+        },
+        {
+          "points": 0,
+          "label": "Paywalled."
+        }
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "evidence",
+      "text": "Every yes or partial needs a verbatim quote or a URL that was opened. No evidence means no credit."
+    },
+    {
+      "id": "one-link",
+      "text": "A cited method may be followed at most one level. If that source sends the reader on for the method, the chain is too deep."
+    },
+    {
+      "id": "repositories",
+      "text": "A stated link to OSF, Dryad, Zenodo, GitHub, Figshare, a sequence archive or a similar repository counts as available for openness until it is shown to be broken, empty or restricted."
+    },
+    {
+      "id": "could-not-open",
+      "text": "If a supplement or cited method that may hold a detail cannot be opened, do not treat the detail as missing. Score the check partial, not no, unless the paper itself shows the detail is missing. Record the source as could not open."
+    },
+    {
+      "id": "irreplaceable",
+      "text": "Do not mark a study down because its data came from a long-running series, a past season, historical records or an event that cannot be repeated. Judge whether the collection is described well enough to repeat the procedure. The low-n check still applies."
+    },
+    {
+      "id": "low-n",
+      "text": "If a key comparison that claims significance rests on very few independent observations, criterion 6 is reduced. Count independent units, not repeated measurements of the same units."
+    },
+    {
+      "id": "descriptive-exempt",
+      "text": "Descriptive studies that make no significance claims are exempt from the low-n check. C6b is yes, not na."
+    },
+    {
+      "id": "norms-across-fields",
+      "text": "Norms are set across fields. A paper is not compared only with others in its own discipline."
+    },
+    {
+      "id": "taxonomy",
+      "text": "Descriptive taxonomy papers are out of scope and are not given an RQ."
+    },
+    {
+      "id": "integrity",
+      "text": "An integrity flag, if any, sits beside RQ with a link to its source and never changes the score."
+    },
+    {
+      "id": "no-forced-curve",
+      "text": "More well-documented papers are welcome. Scores are not forced onto a curve."
+    }
+  ],
+  "study_types": [
+    "lab toxicology",
+    "field survey",
+    "eDNA",
+    "remote sensing",
+    "modelling",
+    "long-term monitoring",
+    "other"
+  ],
+  "modules": {
+    "lab_toxicology": {
+      "label": "Lab toxicology",
+      "items": [
+        {
+          "id": "LT1",
+          "prompt": "Test guideline or standard method named, with any deviations stated."
+        },
+        {
+          "id": "LT2",
+          "prompt": "Test substance identified (name, source, purity) and concentrations or doses given."
+        },
+        {
+          "id": "LT3",
+          "prompt": "Exposure conditions given (duration, medium, temperature, renewal)."
+        },
+        {
+          "id": "LT4",
+          "prompt": "Test organisms described (species, source, life stage or size)."
+        },
+        {
+          "id": "LT5",
+          "prompt": "Controls included and validity criteria or control performance reported."
+        },
+        {
+          "id": "LT6",
+          "prompt": "Measured exposure concentrations reported, or their absence explained."
+        }
+      ]
+    },
+    "field_survey": {
+      "label": "Field survey",
+      "items": [
+        {
+          "id": "FS1",
+          "prompt": "Sampling locations given (coordinates or a map with enough detail)."
+        },
+        {
+          "id": "FS2",
+          "prompt": "Sampling gear or method described."
+        },
+        {
+          "id": "FS3",
+          "prompt": "Sampling effort and timing given."
+        },
+        {
+          "id": "FS4",
+          "prompt": "Sample preservation and laboratory processing described."
+        },
+        {
+          "id": "FS5",
+          "prompt": "Identification method and taxonomic sources stated, where organisms are identified."
+        }
+      ]
+    },
+    "edna": {
+      "label": "eDNA",
+      "items": [
+        {
+          "id": "ED1",
+          "prompt": "Contamination controls described for field and laboratory."
+        },
+        {
+          "id": "ED2",
+          "prompt": "Sample collection, volume, filtration and preservation described."
+        },
+        {
+          "id": "ED3",
+          "prompt": "DNA extraction method described."
+        },
+        {
+          "id": "ED4",
+          "prompt": "Primers, assay validation and PCR conditions given."
+        },
+        {
+          "id": "ED5",
+          "prompt": "Inhibition testing or controls reported."
+        },
+        {
+          "id": "ED6",
+          "prompt": "Sequencing or detection platform, and bioinformatic pipeline with thresholds, described."
+        },
+        {
+          "id": "ED7",
+          "prompt": "Criteria for a positive detection stated."
+        }
+      ]
+    },
+    "remote_sensing": {
+      "label": "Remote sensing",
+      "items": [
+        {
+          "id": "RS1",
+          "prompt": "Sensor or imagery source, dates and spatial resolution stated."
+        },
+        {
+          "id": "RS2",
+          "prompt": "Image preprocessing described."
+        },
+        {
+          "id": "RS3",
+          "prompt": "Indices or features defined by formula, or the formula available one link deep with a summary."
+        },
+        {
+          "id": "RS4",
+          "prompt": "Classification or modelling method and its parameters given."
+        },
+        {
+          "id": "RS5",
+          "prompt": "Validation method and accuracy reported."
+        }
+      ]
+    },
+    "modelling": {
+      "label": "Modelling",
+      "items": [
+        {
+          "id": "MD1",
+          "prompt": "Purpose of the model stated."
+        },
+        {
+          "id": "MD2",
+          "prompt": "Entities, state variables and scales stated, with input data sources and resolution."
+        },
+        {
+          "id": "MD3",
+          "prompt": "Process overview and scheduling described."
+        },
+        {
+          "id": "MD4",
+          "prompt": "Model parameters and their values or sources given."
+        },
+        {
+          "id": "MD5",
+          "prompt": "Scenarios or experiments defined."
+        },
+        {
+          "id": "MD6",
+          "prompt": "Calibration or validation method and performance reported."
+        },
+        {
+          "id": "MD7",
+          "prompt": "Software or code used to run the model named."
+        }
+      ]
+    },
+    "long_term_monitoring": {
+      "label": "Long-term monitoring",
+      "items": [
+        {
+          "id": "LM1",
+          "prompt": "Period covered and sampling frequency stated."
+        },
+        {
+          "id": "LM2",
+          "prompt": "Whether methods changed over the period, and how changes were handled."
+        },
+        {
+          "id": "LM3",
+          "prompt": "Who collected the data and with what protocol."
+        },
+        {
+          "id": "LM4",
+          "prompt": "Missing periods or gaps in the record described."
+        },
+        {
+          "id": "LM5",
+          "prompt": "How data from different years, surveys or sources were combined."
+        }
+      ]
+    },
+    "other": {
+      "label": "Other or lab experiment",
+      "items": [
+        {
+          "id": "OT1",
+          "prompt": "Experimental animals or organisms described."
+        },
+        {
+          "id": "OT2",
+          "prompt": "Experimental procedures described in enough detail to repeat."
+        },
+        {
+          "id": "OT3",
+          "prompt": "Sample size and how it was chosen."
+        },
+        {
+          "id": "OT4",
+          "prompt": "Inclusion and exclusion criteria, and any exclusions reported."
+        },
+        {
+          "id": "OT5",
+          "prompt": "Randomisation and blinding described, where applicable."
+        },
+        {
+          "id": "OT6",
+          "prompt": "Outcome measures defined."
+        },
+        {
+          "id": "OT7",
+          "prompt": "Statistical methods described."
+        }
+      ]
+    }
+  },
+  "out_of_scope": [
+    "Descriptive taxonomy papers, whose main result is a species description or classification rather than a replicable analysis of Results."
+  ],
+  "suggestions": {
+    "C1a": {
+      "partial": "Name the study design and the treatments or comparisons the Results depend on.",
+      "no": "State the study design and name each treatment or comparison."
+    },
+    "C1b": {
+      "partial": "Identify every site, plot or experimental unit, not only the region or a subset of sites.",
+      "no": "Give the locations or descriptions of the sites, plots or units."
+    },
+    "C1c": {
+      "partial": "Add the month or season as well as the year of data collection.",
+      "no": "State when the data were collected, including year and month or season."
+    },
+    "C1d": {
+      "partial": "State the number of replicates or samples for every group or site, not only some of them.",
+      "no": "State how many replicates or samples were taken per group or site."
+    },
+    "C1e": {
+      "partial": "Say which units are independent, and whether repeated measures or subsamples were averaged before analysis.",
+      "no": "Analyse the independent units as the replicates. If a treatment was applied to one tank, plot or site, do not count individuals or quadrats inside it as independent replicates, or acknowledge that limit."
+    },
+    "C2a": {
+      "partial": "Name the source or provider of every main material, organism or input dataset.",
+      "no": "Identify the materials, organisms or data sources and where they came from."
+    },
+    "C2b": {
+      "partial": "Give the key settings for each instrument or measurement tool, not only its name.",
+      "no": "Name the equipment, instruments or measurement software and the settings that affect the result."
+    },
+    "C2c": {
+      "partial": "Fill the missing quantities, durations or conditions so each main step can be repeated in order.",
+      "no": "Describe the key procedural steps in order, with quantities, durations and conditions."
+    },
+    "C2d": {
+      "partial": "Summarise each cited procedure in the paper or a supplement, so a reader does not have to guess the missing steps.",
+      "no": "Write out or summarise the key cited procedures. A citation alone is not enough when the steps are needed to repeat the work."
+    },
+    "C3a": {
+      "partial": "Name every test, model or analytical method used for the Results.",
+      "no": "Name the statistical tests, models or analytical methods."
+    },
+    "C3b": {
+      "partial": "Name the software and packages for every analysis that used them.",
+      "no": "Name the software and packages used for the analysis."
+    },
+    "C3c": {
+      "partial": "State every transformation, standardisation or filter, including those used for only one analysis.",
+      "no": "State how the data were transformed, standardised or filtered, or say that none of these was done."
+    },
+    "C3d": {
+      "partial": "Give the model structure for each fitted model, including response, predictors and random effects or the distance measure.",
+      "no": "State the model structure used for the Results."
+    },
+    "C3e": {
+      "partial": "Describe in the Methods every analysis that appears in the Results, including tests that currently appear only in the Results.",
+      "no": "Describe the analyses in the Methods or supplements before they are used in the Results."
+    },
+    "C4a": {
+      "partial": "Tie each reported result to a method that is described in the paper or supplements.",
+      "no": "Connect the Results to methods that a reader can find in the paper or supplements."
+    },
+    "C4b": {
+      "partial": "Give the sample size with every reported result, in the text, table or figure.",
+      "no": "Report sample sizes with the results."
+    },
+    "C4c": {
+      "partial": "Report the statistics for every claim, or define the descriptive statistics shown (for example mean ± SD).",
+      "no": "Report the test statistics, intervals or defined descriptive statistics that support the claims."
+    },
+    "C5a": {
+      "partial": "Summarise each cited method in the paper, even when a citation is also given.",
+      "no": "Make the methods self-contained, or summarise each cited method in the paper."
+    },
+    "C5b": {
+      "partial": "Open or summarise the cited method so a reader does not depend on an unchecked source.",
+      "no": "Replace a second-hop or broken method citation with the method itself, or with one self-contained source."
+    },
+    "C5c": {
+      "partial": "Summarise the cited method in the paper, or cite a source a reader can open and that contains the method.",
+      "no": "Fix broken method links, and cite sources that actually contain the method."
+    },
+    "C6a": {
+      "partial": "State the number of independent observations behind each key claim, counting independent units rather than subsamples.",
+      "no": "State how many independent observations support the key claims."
+    },
+    "C6b": {
+      "partial": "Increase independent replication, or keep the claim cautious and say that n is small. Acknowledge pseudoreplication if the design has it.",
+      "no": "Do not claim significance from fewer than 3 independent units per group, or from pseudoreplication, without acknowledgement. Add independent replicates or reframe the result as descriptive."
+    },
+    "C6c": {
+      "partial": "Report uncertainty (SD, SE, CI or range) for every key result, or acknowledge the limits of a small n.",
+      "no": "Report uncertainty for the key results, or acknowledge the limits of the sample size."
+    }
+  }
+}

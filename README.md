@@ -1,3 +1,78 @@
-# New repo
+# Replication Quotient
 
-This repo was created by a Cursor cloud agent.
+Replication Quotient (RQ) is a public site that helps authors make papers easier to replicate. Upload or paste the methods and results of a paper or draft and get an RQ, a criterion breakdown, a position against the benchmark, and practical suggestions.
+
+RQ asks whether an honest reader could reproduce the Results from the Materials and Methods. It does not judge whether a finding is true, and it is not a fraud detector.
+
+The project is led by Alan Couch, a scientist in Australia (PhD, University of Canberra).
+
+## What the site does
+
+- Scores a paper against rubric `rq-blind-2`.
+- Keeps openness (data, code, open access) separate from RQ. Openness never changes RQ.
+- Applies the low-n check, with an exemption for descriptive studies.
+- Treats descriptive taxonomy papers as out of scope.
+- Processes uploads in memory only. Drafts and results are not stored, and paper content is not logged.
+
+If no model API key is configured, the site runs in demo mode and shows a worked example.
+
+## Run locally
+
+```bash
+npm install
+npm test
+npm run dev
+```
+
+Open http://localhost:3000.
+
+To enable live scoring, set server-side environment variables. Do not put the key in client code.
+
+```bash
+RQ_MODEL_API_KEY=...
+RQ_MODEL_PROVIDER=openai
+RQ_MODEL_NAME=gpt-4o-mini
+```
+
+Other providers: `groq`, `openrouter`, `anthropic`, or `openai-compatible` with `RQ_MODEL_BASE_URL`. `OPENAI_API_KEY`, `GROQ_API_KEY` and `OPENROUTER_API_KEY` are accepted as fallbacks.
+
+## Update the rubric
+
+1. Edit `rubric/rq-rubric.v1.yaml`.
+2. Run `npm run rubric:build`. The script validates the file against `rubric/rq-rubric.schema.json` and writes `src/generated/rubric.json`.
+3. Add a note to `rubric/CHANGELOG.md`. If scores would change, give the rubric a new version id.
+4. Run `npm test`.
+
+Do not change the criterion weights unless that review has been decided. The current weights are C1 20, C2 20, C3 20, C4 15, C5 10, C6 15.
+
+## Update the norms
+
+1. Add or replace CSV files in `data/benchmark/`.
+2. Run `npm run norms:build`.
+3. Run `npm test`. The tests recompute every round 4 RQ from the adjudicated core scores.
+
+The RQ calibration is frozen at M = 78.5417 and S = 7.9015, the mean and sample SD of the 24 round 2 core scores. Position norms use the benchmark to date and do not change that calibration.
+
+## Scoring formula
+
+Each check is yes = 1, partial = 0.5, no = 0. The share of applicable checks selects a criterion level:
+
+- 0.85 or more: full marks
+- 0.60 to under 0.85: about two thirds
+- 0.30 to under 0.60: about a third
+- under 0.30: zero
+
+Core is the sum of the six levels. Then:
+
+```text
+RQ = round(100 + 15 × (core − 78.5417) / 7.9015, 1)
+```
+
+## Licences
+
+- Code: MIT, see `LICENSE`.
+- Rubric, benchmark notes and documentation: CC BY 4.0, see `LICENSE-CC-BY-4.0.txt`. Alan may change either licence before the public GitHub release.
+
+## Contributing
+
+See `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md`.

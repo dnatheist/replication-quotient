@@ -1,0 +1,9 @@
+export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+export const MAX_TEXT_CHARS = 120_000;
+export const MAX_PASTE_CHARS = 120_000;
+export const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+export const RATE_LIMIT_MAX = 8;
+export const GLOBAL_MODEL_CALLS_PER_HOUR = 40;
+export const LINK_TIMEOUT_MS = 8_000;
+export const MAX_METHOD_LINKS = 4;
+export const MAX_LINK_BYTES = 1_500_000;

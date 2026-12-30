@@ -1,0 +1,22 @@
+# Rubric changelog
+
+## rq-blind-2 — 17 December 2026
+
+Current scoring version used by the site. Weights are unchanged from the first draft.
+
+- Same six core criteria and the same point levels: C1 20, C2 20, C3 20, C4 15, C5 10, C6 15.
+- Openness stays a separate score out of 13 and is never added to RQ.
+- Checks re-anchored after the first three-rater test, with explicit yes / partial / no rules.
+- One partial-credit rule for detail checks.
+- `na` allowed only in the listed cases. Descriptive studies score C6b as yes (exempt), not na.
+- Method links followed at most one level. An unopened cited method is recorded as "could not open" and scored partial under the existing rule, unless the paper itself shows the detail is missing.
+- Repository links count positively until shown to be broken, empty or restricted.
+- Low-n check unchanged. Descriptive studies that make no significance claims are exempt.
+- Taxonomy papers remain out of scope.
+- RQ calibration frozen from the 24 round 2 papers: M = 78.5417, S = 7.9015.
+- Round 4 (29 December 2026) adjudicated disputed checks on 31 flagged round 3 papers. Weights and the formula were not changed.
+
+## First draft — December 2026
+
+- Six criteria, four levels each, openness originally considered as a bonus.
+- Alan's decisions: openness separate from RQ; norms across fields; low-n check kept and not applied to descriptive studies; taxonomy papers excluded; a separate source-linked note may sit beside RQ and never change it.
