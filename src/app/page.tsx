@@ -62,7 +62,7 @@ export default function HomePage() {
         Science moves faster when the next person can see what was done, with which samples, settings and analyses. Clear
         methods help reviewers, help students, and help the original authors when they return to a study years later. RQ is a
         checklist with a scale, calibrated on papers that have already been scored, so an author can see where a draft sits and
-        what to add.
+        how it might be improved.
       </p>
       <p>
         Norms are set across fields. A paper is compared with the benchmark as a whole. More well-documented papers are welcome:
