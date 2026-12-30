@@ -1,5 +1,17 @@
 # Rubric changelog
 
+## rq-blind-3 — 31 December 2026
+
+Current scoring version used by the site. Weights, level thresholds, the formula, frozen M and S, and the openness score are unchanged from rq-blind-2.
+
+- Adds explicit yes / partial / no rules for the checks that raters still split on, including C1a–C1d, C2b, C2c, C3a, C3c, C3d, C4a–C4c, C5a, C6a and C6c.
+- Keeps the existing rules for C1c, C1e, C2a, C2d, C3b, C3e, C5b, C5c, C6b and C6c, with the additions in the rubric file.
+- An unopened supplement that may hold a detail scores partial, not no. A cited method that was not opened, and is not summarised, scores partial on C2d, C5a, C5b and C5c.
+- Analysis software is scored under C3b. C2b covers measurement tools and, for a study that only analyses an existing dataset, the data fields used.
+- C3d is not applied to a named simple test, such as a t-test or one-way ANOVA, when the groups are already named under C3a.
+- When three raters score a benchmark paper, disagreement is recorded as a note beside the median RQ. The paper stays in the benchmark. Disagreement does not change the score and does not exclude the paper.
+- The 74-paper position benchmark was scored under the earlier check rules. Those scores stay in place until the benchmark is scored again under rq-blind-3. M and S stay frozen.
+
 ## rq-blind-2 — 17 December 2026
 
 Current scoring version used by the site. Weights are unchanged from the first draft.

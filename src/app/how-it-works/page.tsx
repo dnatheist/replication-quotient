@@ -71,6 +71,7 @@ export default function HowItWorksPage() {
             {criterion.checks.map((check) => (
               <li key={check.id}>
                 <strong>{check.id}</strong> {check.prompt}
+                {check.rules ? ` ${check.rules}` : ""}
                 {check.na_allowed ? ` na: ${check.na_when}` : ""}
               </li>
             ))}
@@ -133,9 +134,9 @@ export default function HowItWorksPage() {
       <h2>Limitations</h2>
       <ul>
         <li>RQ scores documentation. A high RQ does not mean the finding is true, and a low RQ does not mean it is wrong.</li>
-        <li>The public site uses one automated reading. The benchmark scores used three raters, a median, and human review when the RQ range exceeded 10.</li>
+        <li>The public site uses one automated reading. The benchmark scores use three raters and a median. When the raters disagree, the RQ range is recorded as a note beside the score. The paper stays in the benchmark.</li>
         <li>Cited methods are followed at most one level. Many cited sources are paywalled; an unopened source is scored partial under the existing rule.</li>
-        <li>The calibration set is 24 papers, and the position set is 74. That is enough for a first benchmark, and still small.</li>
+        <li>The calibration set is 24 papers, and the position set is 74. Those benchmark scores were made under the earlier check rules. They stay in place until the benchmark is scored again under {rubric.rubric_version}. That is enough for a first benchmark, and still small.</li>
         <li>Criterion levels are coarse, so several strong papers can share the same RQ.</li>
         <li>Study-type modules are recorded to guide reporting. They do not change the core score or RQ.</li>
       </ul>

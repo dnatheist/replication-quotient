@@ -1,6 +1,6 @@
-rubric_version: rq-blind-2
+rubric_version: rq-blind-3
 title: Replication Quotient rubric
-updated: "2026-12-29"
+updated: "2026-12-31"
 question: >
   Could an honest reader reproduce this paper's Results from its Materials and
   Methods and its supplements? RQ does not judge whether the finding is true,
@@ -34,17 +34,21 @@ criteria:
     checks:
       - id: C1a
         prompt: Study design stated (experiment, survey, monitoring, modelling and so on), with treatments or comparisons named.
+        rules: "yes: the design type is clear, and every treatment or comparison the Results depend on is named. partial: the design is clear, but at least one Result comparison is not named in the Methods. no: the design or the comparisons cannot be recovered."
       - id: C1b
         prompt: Sites, plots or experimental units identified (location or description). Partial if some sites are described and others are not, or only a region is named.
         detail_check: true
+        rules: "yes: every site, collection, laboratory or experimental setting the Results use is named or described so it can be found again. partial: some units are identified and others are not, only a region or institution is named, or the unit list sits in a supplement that could not be opened. no: no location or unit description is given."
       - id: C1c
         prompt: Dates or period of data collection stated. Yes if the year and month or season are given; partial if only the year is given; no if no time is given.
         detail_check: true
         na_allowed: true
         na_when: Laboratory or simulation studies where calendar dates do not affect the procedure.
+        rules: "yes: year and month or season. partial: only the year, or a duration or developmental stage with no calendar year. no: no time at all. na: laboratory or simulation work where calendar dates do not affect the procedure."
       - id: C1d
         prompt: Replication stated (number of replicates or samples per group or site).
         detail_check: true
+        rules: "yes: the number of replicates or samples is given for every group the Results compare. At least 3 counts as yes when that is the number used. partial: a total n is given but not per group, n is given for some groups only, or the count is only in an unopened supplement. no: no sample count is given."
       - id: C1e
         prompt: Unit of analysis clear (what counts as one independent observation).
         rules: >
@@ -61,16 +65,19 @@ criteria:
       - id: C2a
         prompt: Materials, organisms, samples or input data sources identified. Yes if each main material or data source is named with its source or provider; partial if named without source, or some missing; no if not identified.
         detail_check: true
+        rules: "Keep the existing source rule. If the specimen or sample list is only in an unopened supplement, partial."
       - id: C2b
         prompt: Equipment, instruments or software used for measurement named, with key settings. Yes if named and key settings given; partial if named but key settings missing for some measurements; no if not named.
         detail_check: true
+        rules: "yes: every measurement tool the Results depend on is named, with the settings that change the measurement. For a study that only analyses an existing dataset, yes if the data fields used are named. Analysis software is scored under C3b, not here. partial: a tool is named but a key setting is missing, some tools are unnamed, or a required setting sits in an unopened supplement. no: a measurement the Results depend on names no tool, and no data fields are named."
       - id: C2c
         prompt: Key procedural steps described in order, with quantities, durations or conditions.
         detail_check: true
+        rules: "yes: the main steps are in order, and each step that would change the result has its quantity, duration or condition. partial: the main steps are present, but a key quantity, duration or condition is missing, or a key step is only cited. no: a key step is missing."
       - id: C2d
         prompt: Procedures cited to other sources are summarised enough in the paper or supplements to follow, applying the one-link rule.
         detail_check: true
-        rules: "Yes if every cited procedure is summarised or fully specified in a reachable source; partial if some cited procedures have no summary; no if key procedures are only cited with no summary anywhere reachable. Irreplaceable data: judge the description, not whether the data could be collected again."
+        rules: "Yes if every cited procedure is summarised or fully specified in a reachable source; partial if some cited procedures have no summary; no if key procedures are only cited with no summary anywhere reachable. A manufacturer protocol or as previously described, with no steps and no opened source, is partial. A cited method that was not opened, and is not summarised, scores partial. Irreplaceable data: judge the description, not whether the data could be collected again."
   - id: C3
     key: C3_analysis_specification
     name: Analysis specification
@@ -80,21 +87,25 @@ criteria:
     checks:
       - id: C3a
         prompt: Statistical tests, models or analytical methods named.
+        rules: "yes: every test, model, clustering method or index used for a Result is named. partial: the main analysis is named, but at least one Result uses an unnamed method. no: no analytical method is named."
       - id: C3b
         prompt: Software and packages named. Missing versions alone do not lower this below yes.
         detail_check: true
         na_allowed: true
         na_when: No software is needed for the analysis.
+        rules: "Keep the existing software rule. Missing versions alone stay yes."
       - id: C3c
         prompt: Transformations, standardisations or filtering of data stated.
         detail_check: true
         na_allowed: true
         na_when: No transformation, standardisation or filtering is needed or used.
+        rules: "yes: every filter, exclusion, normalisation, log transform or standardisation used for a Result is stated, including the threshold or rule. partial: some are stated and at least one is missing, or a transform is named without the rule. no: the Results depend on a transform or filter and none is stated. na: none is needed or used."
       - id: C3d
         prompt: Model structure stated (response, predictors, random effects, distance measure, or equivalent).
         detail_check: true
         na_allowed: true
-        na_when: No model is fitted (for example only simple descriptive summaries).
+        na_when: The analysis is a named simple test, such as a t-test or one-way ANOVA, with the groups already named under C3a, or only simple descriptive summaries.
+        rules: "Applies when a regression, mixed model, clustering, ordination or other multivariable model is fitted. yes: response or equivalent, inputs, and grouping or distance are stated. partial: the model is named, but a response, input, random effect or distance is missing. no: a model is used and its structure is not stated. na: the analysis is a named simple test, such as a t-test or one-way ANOVA, with the groups already named under C3a."
       - id: C3e
         prompt: Every analysis used in the Results is described in the Methods.
         na_allowed: true
@@ -113,12 +124,15 @@ criteria:
     checks:
       - id: C4a
         prompt: Each reported result can be tied to a method described in the paper or supplements.
+        rules: "yes: each Result follows a method named in the paper or supplements. partial: most Results can be tied to a described method, but at least one Result has no matching method. no: the Results cannot be tied to any described method."
       - id: C4b
         prompt: Sample sizes are given with the results (in text, tables or figures, including supplements). Yes if n is given for all or nearly all reported results; partial if n is given for some results but missing for others; no if n is not given for the results.
         detail_check: true
+        rules: "yes: n is given for every key claim. An omission counts as yes only when it repeats a result whose n is already stated. partial: n is given for some results and missing for others. no: n is not given with the results."
       - id: C4c
         prompt: Statistics are reported for the claims made (test statistics, p-values, intervals, fit measures or equivalent). For descriptive studies, the descriptive statistics shown are defined (for example mean ± SD or SE stated).
         detail_check: true
+        rules: "yes: each claim reports the matching statistic, or a defined descriptive summary. partial: statistics are given for some claims only, or a ± is shown without saying SD or SE. no: claims are made with no statistics."
   - id: C5
     key: C5_method_link_depth
     name: Method-link depth
@@ -128,6 +142,7 @@ criteria:
     checks:
       - id: C5a
         prompt: Methods are self-contained in the paper or supplements, or each cited method is summarised in the paper.
+        rules: "yes: every method can be followed from the paper and supplements, or each cited method is summarised there. partial: a method the Results depend on is cited without a usable summary, or sits in a supplement that could not be opened. no: the key methods are neither in the paper nor summarised, and no reachable source holds them. A cited method that was not opened, and is not summarised, scores partial."
       - id: C5b
         prompt: No cited method needs a second hop.
         rules: >
@@ -153,6 +168,7 @@ criteria:
         detail_check: true
         na_allowed: true
         na_when: Purely descriptive modelling or simulation with no observations.
+        rules: "yes: the number of independent units behind each key claim is stated. partial: n is stated, but it counts subsamples, pooled samples or technical repeats, or n is given for some key claims only. no: the independent n is not stated."
       - id: C6b
         prompt: n is adequate for the significance claims made, or the study is descriptive only (exempt).
         rules: >
@@ -163,6 +179,7 @@ criteria:
       - id: C6c
         prompt: Uncertainty is reported (SD, SE, CI, range or equivalent), or limits of small n are acknowledged. Yes if reported for the key results; partial if reported for some key results only; no if not reported.
         detail_check: true
+        rules: "yes: SD, SE, CI or range is given for the key results, and any ± is defined. partial: uncertainty is given for some key results only, or ± is shown without saying what it is. no: no uncertainty and no acknowledgement of small n."
 openness:
   max: 13
   note: Openness is reported beside RQ and never added to the core score or to RQ.
@@ -203,7 +220,9 @@ rules:
   - id: repositories
     text: A stated link to OSF, Dryad, Zenodo, GitHub, Figshare, a sequence archive or a similar repository counts as available for openness until it is shown to be broken, empty or restricted.
   - id: could-not-open
-    text: If a supplement or cited method that may hold a detail cannot be opened, do not treat the detail as missing. Score the check partial, not no, unless the paper itself shows the detail is missing. Record the source as could not open.
+    text: If a supplement or cited method that may hold a detail cannot be opened, do not treat the detail as missing. Score the check partial, not no, unless the paper itself shows the detail is missing. Record the source as could not open. A cited method that was not opened, and is not summarised, scores partial on C2d, C5a, C5b and C5c.
+  - id: disagreement-note
+    text: When three raters score a benchmark paper, a wide RQ range is recorded as a note beside the median RQ. The paper stays in the benchmark. Disagreement does not change the score and does not exclude the paper.
   - id: irreplaceable
     text: Do not mark a study down because its data came from a long-running series, a past season, historical records or an event that cannot be repeated. Judge whether the collection is described well enough to repeat the procedure. The low-n check still applies.
   - id: low-n

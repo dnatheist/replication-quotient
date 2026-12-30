@@ -69,7 +69,10 @@ export function buildPrompt(text: string, links: FollowedLink[], field?: string,
 Question: ${rubric.question}
 
 Rules:
-${rubric.rules.map((rule) => `- ${rule.text}`).join("\n")}
+${rubric.rules
+    .filter((rule) => rule.id !== "disagreement-note")
+    .map((rule) => `- ${rule.text}`)
+    .join("\n")}
 
 Answer every core check as yes, partial, no, or na only where na is allowed.
 yes = 1, partial = 0.5, no = 0. A detail check is partial if it is stated for some but not all relevant items, or is too vague to follow.

@@ -8,7 +8,7 @@ The project is led by Alan Couch, a scientist in Australia (PhD, University of C
 
 ## What the site does
 
-- Scores a paper against rubric `rq-blind-2`.
+- Scores a paper against rubric `rq-blind-3`.
 - Keeps openness (data, code, open access) separate from RQ. Openness never changes RQ.
 - Applies the low-n check, with an exemption for descriptive studies.
 - Treats descriptive taxonomy papers as out of scope.

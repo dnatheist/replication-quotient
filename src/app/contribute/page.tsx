@@ -16,7 +16,7 @@ export default function ContributePage() {
         change to the scoring code.
       </p>
       <p>
-        The current rubric version is <code>rq-blind-2</code>. The changelog is <code>rubric/CHANGELOG.md</code>. A change that
+        The current rubric version is <code>rq-blind-3</code>. The changelog is <code>rubric/CHANGELOG.md</code>. A change that
         alters scores should get a new rubric version, a changelog entry, and a fresh look at the benchmark.
       </p>
       <h2>How the norms are updated</h2>
