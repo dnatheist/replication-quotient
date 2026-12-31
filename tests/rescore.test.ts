@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import rubricJson from "../src/generated/rubric.json";
 import previous from "../rubric/rq-blind-2-checks.json";
-import { agreedAnswer, checksToReask, estimateCost, majorityAnswer } from "../scripts/rescore-lib";
+import { agreedAnswer, backoffMs, checksToReask, chooseFlashModel, estimateCost, majorityAnswer } from "../scripts/rescore-lib";
+import { renderSourceLog, sourceItems } from "../scripts/rescore-cache";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import type { Rubric } from "../src/lib/rq/types";
 import { liveScoringEnabled, modelConfigured } from "../src/lib/rq/model";
 
@@ -37,6 +41,29 @@ describe("rescore rules", () => {
     const standard = estimateCost("gemini-3.5-flash-lite", 1_000_000, 1_000_000, false);
     const batch = estimateCost("gemini-3.5-flash-lite", 1_000_000, 1_000_000, true);
     expect(batch).toBeCloseTo(standard / 2);
+  });
+
+  it("picks the current Flash model and backs off after a rate limit", () => {
+    expect(chooseFlashModel(["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash", "gemini-helium"])).toBe(
+      "gemini-3.8-flash",
+    );
+    expect(backoffMs(0, null)).toBe(8000);
+    expect(backoffMs(2, "12")).toBe(12000);
+  });
+
+  it("builds a source log from the supplement inventory", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rq-cache-"));
+    fs.mkdirSync(path.join(dir, "prefetch"));
+    fs.writeFileSync(
+      path.join(dir, "prefetch", "supp_rows.csv"),
+      "paper_id,supplement,peerj_supp_id,caption,text_file,status\n21555,S1,,,peerj-14-21555-s001.txt,prefetched\n21555,S2,,,,not prefetched\n",
+    );
+    const items = sourceItems(dir, "21555");
+    expect(items.find((item) => item.source.startsWith("S1"))?.status).toBe("opened");
+    expect(items.find((item) => item.source.startsWith("S2"))?.status).toBe("could not open");
+    const log = renderSourceLog("21555", "## Supplemental Information\n\nS1\n", items);
+    expect(log).toContain("S2 — could not open");
+    expect(log).toContain("No new source was opened.");
   });
 });
 

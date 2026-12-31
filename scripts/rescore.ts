@@ -6,21 +6,33 @@ import normsJson from "../src/generated/norms.json" with { type: "json" };
 import { scorePaper } from "../src/lib/rq/score";
 import type { Answer, CheckAnswer, Norms, Rubric } from "../src/lib/rq/types";
 import {
+  loadPrior,
+  loadReferenceAnswers,
+  missingBenchmarkTexts,
+  openedMethodText,
+  readCsv,
+  sourceItems,
+  writeSourceLogs,
+} from "./rescore-cache";
+import {
   agreedAnswer,
+  backoffMs,
   checksToReask,
+  chooseFlashModel,
   estimateCost,
   estimateTokens,
   majorityAnswer,
   nearLevelBoundary,
   type CheckSnapshot,
-  type PriorReading,
 } from "./rescore-lib";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const norms = normsJson as Norms;
+const GEMINI_OPENAI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai";
 
 interface Args {
   pilot: boolean;
+  checkCache: boolean;
   maxCost: number;
   cacheDir: string;
   outDir: string;
@@ -33,7 +45,6 @@ interface PaperRef {
   round: "round2" | "round4";
   oldRq: number;
   oldCore: number;
-  adjudicated: boolean;
 }
 
 interface Reading {
@@ -43,18 +54,26 @@ interface Reading {
   notes?: string;
 }
 
+interface CallResult {
+  text: string;
+  input: number;
+  output: number;
+}
+
 const PILOT_IDS = ["23", "115", "188", "71", "21555"];
 
 function parseArgs(argv: string[]): Args {
   const args: Args = {
     pilot: false,
+    checkCache: false,
     maxCost: 10,
     cacheDir: path.join(root, "data/rescore-cache"),
-    outDir: path.join(root, "data/rescore"),
+    outDir: path.join(root, "data/rescore-cache/runs"),
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--pilot") args.pilot = true;
+    else if (arg === "--check-cache") args.checkCache = true;
     else if (arg === "--max-cost") args.maxCost = Number(argv[++i]);
     else if (arg === "--cache") args.cacheDir = path.resolve(argv[++i]);
     else if (arg === "--out") args.outDir = path.resolve(argv[++i]);
@@ -65,36 +84,6 @@ function parseArgs(argv: string[]): Args {
   return args;
 }
 
-function readCsv(file: string): Record<string, string>[] {
-  const text = fs.readFileSync(file, "utf8").trim();
-  const lines = text.split(/\r?\n/);
-  const headers = splitCsv(lines[0]);
-  return lines.slice(1).map((line) => {
-    const cells = splitCsv(line);
-    return Object.fromEntries(headers.map((header, index) => [header, cells[index] ?? ""]));
-  });
-}
-
-function splitCsv(line: string): string[] {
-  const cells: string[] = [];
-  let current = "";
-  let quoted = false;
-  for (let i = 0; i < line.length; i += 1) {
-    const char = line[i];
-    if (char === '"') {
-      if (quoted && line[i + 1] === '"') {
-        current += '"';
-        i += 1;
-      } else quoted = !quoted;
-    } else if (char === "," && !quoted) {
-      cells.push(current);
-      current = "";
-    } else current += char;
-  }
-  cells.push(current);
-  return cells;
-}
-
 function benchmarkPapers(): PaperRef[] {
   const round2 = readCsv(path.join(root, "data/benchmark/round2_v2_medians.csv")).map((row) => ({
     id: row.id,
@@ -103,7 +92,6 @@ function benchmarkPapers(): PaperRef[] {
     round: "round2" as const,
     oldRq: Number(row.rq_median),
     oldCore: Number(row.core_median),
-    adjudicated: false,
   }));
   const titles = new Map(
     readCsv(path.join(root, "data/benchmark/papers_batch3.csv")).map((row) => [row.id, row.title]),
@@ -115,71 +103,19 @@ function benchmarkPapers(): PaperRef[] {
     round: "round4" as const,
     oldRq: Number(row.adjudicated_rq),
     oldCore: Number(row.adjudicated_core),
-    adjudicated: row.flagged_round3 === "True",
   }));
   return [...round2, ...round4];
 }
 
 function apiKey(): string | undefined {
-  return process.env.RQ_MODEL_API_KEY || process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY;
+  return process.env.RQ_MODEL_API_KEY || process.env.GEMINI_API_KEY;
 }
 
-function usingGemini(key: string): boolean {
-  if (process.env.RQ_MODEL_PROVIDER === "gemini") return true;
-  if (process.env.RQ_MODEL_BASE_URL?.includes("generativelanguage.googleapis.com")) return true;
-  if (process.env.RQ_MODEL_PROVIDER) return false;
-  return key.startsWith("AIza");
+function baseUrl(): string {
+  return (process.env.RQ_MODEL_BASE_URL || `${GEMINI_OPENAI_BASE}/`).replace(/\/$/, "");
 }
 
-function modelName(gemini: boolean): string {
-  if (process.env.RQ_MODEL_NAME) return process.env.RQ_MODEL_NAME;
-  return gemini ? "gemini-3.5-flash-lite" : "gpt-4o-mini";
-}
-
-function loadPrior(cacheDir: string): Record<string, PriorReading[]> | null {
-  const files = [1, 2, 3].map((n) => path.join(cacheDir, "prior", `rater${n}.json`));
-  if (files.some((file) => !fs.existsSync(file))) return null;
-  const byId: Record<string, PriorReading[]> = {};
-  for (const file of files) {
-    const raw = JSON.parse(fs.readFileSync(file, "utf8")) as {
-      papers?: Array<{
-        id: string;
-        descriptive_or_inferential?: "descriptive" | "inferential";
-        openness?: { data?: number; code?: number; open_access?: number; data_points?: number };
-        criteria?: Record<string, { checks?: Record<string, { answer: Answer }> }>;
-        checks?: Record<string, { answer: Answer } | Answer>;
-      }>;
-    };
-    for (const paper of raw.papers ?? []) {
-      const checks: Record<string, Answer> = {};
-      if (paper.checks) {
-        for (const [id, value] of Object.entries(paper.checks)) {
-          checks[id] = typeof value === "string" ? value : value.answer;
-        }
-      }
-      if (paper.criteria) {
-        for (const criterion of Object.values(paper.criteria)) {
-          for (const [id, value] of Object.entries(criterion.checks ?? {})) checks[id] = value.answer;
-        }
-      }
-      byId[paper.id] ??= [];
-      byId[paper.id].push({
-        checks,
-        descriptive_or_inferential: paper.descriptive_or_inferential,
-        openness: paper.openness
-          ? {
-              data: Number(paper.openness.data ?? paper.openness.data_points ?? 0),
-              code: Number(paper.openness.code ?? 0),
-              open_access: Number(paper.openness.open_access ?? 0),
-            }
-          : undefined,
-      });
-    }
-  }
-  return byId;
-}
-
-function buildPrompt(rubric: Rubric, paper: PaperRef, text: string, sourceLog: string, reask: string[]): string {
+function buildPrompt(rubric: Rubric, paper: PaperRef, text: string, sourceLog: string, methodText: string, reask: string[]): string {
   const checks = rubric.criteria
     .flatMap((criterion) => criterion.checks)
     .filter((check) => reask.includes(check.id))
@@ -197,7 +133,7 @@ ${rubric.rules
   .map((rule) => `- ${rule.text}`)
   .join("\n")}
 
-Use only the paper text and the source log below. Do not open, fetch, or invent any other source.
+Use only the paper text, the source log, and any cited-method text below. Do not open, fetch, or invent any other source.
 A source marked could not open stays unopened. Score that check partial, not no, unless the paper itself shows the detail is missing.
 Method links stop at one level.
 
@@ -227,7 +163,8 @@ Paper id: ${paper.id}
 Title: ${paper.title}
 
 Paper text:
-${text}`;
+${text}
+${methodText ? `\nCited-method text already opened:\n${methodText}` : ""}`;
 }
 
 function parseReading(raw: string, reask: string[]): Reading {
@@ -262,37 +199,44 @@ function lowConfidence(reading: Reading): boolean {
   return Object.values(reading.checks).some((check) => (check as CheckAnswer & { confidence?: string }).confidence === "low");
 }
 
-async function callGemini(key: string, model: string, prompt: string): Promise<{ text: string; input: number; output: number }> {
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0, responseMimeType: "application/json" },
-    }),
-  });
-  if (!response.ok) throw new Error(`The scoring model returned HTTP ${response.status}.`);
-  const body = (await response.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-    usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
-  };
-  const text = body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("") ?? "";
-  if (!text) throw new Error("The scoring model returned an empty answer.");
-  return {
-    text,
-    input: body.usageMetadata?.promptTokenCount ?? estimateTokens(prompt),
-    output: body.usageMetadata?.candidatesTokenCount ?? estimateTokens(text),
-  };
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function callOpenAi(key: string, model: string, prompt: string): Promise<{ text: string; input: number; output: number }> {
-  const base = (process.env.RQ_MODEL_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
-  const response = await fetch(`${base}/chat/completions`, {
+async function fetchWithBackoff(url: string, init: RequestInit): Promise<Response> {
+  let lastStatus = 0;
+  for (let attempt = 0; attempt < 7; attempt += 1) {
+    const response = await fetch(url, init);
+    if (response.ok) return response;
+    lastStatus = response.status;
+    const retryable = response.status === 429 || response.status === 500 || response.status === 503;
+    if (!retryable || attempt === 6) {
+      const detail = (await response.text()).slice(0, 300);
+      throw new Error(`The scoring model returned HTTP ${response.status}. ${detail}`);
+    }
+    const wait = backoffMs(attempt, response.headers.get("retry-after"));
+    console.log(`Rate limit or temporary error HTTP ${response.status}. Waiting ${Math.round(wait / 1000)}s before retry ${attempt + 1}.`);
+    await sleep(wait);
+  }
+  throw new Error(`The scoring model returned HTTP ${lastStatus}.`);
+}
+
+async function listModels(key: string): Promise<string[]> {
+  const response = await fetchWithBackoff(`${baseUrl()}/models`, {
+    headers: { authorization: `Bearer ${key}` },
+  });
+  const body = (await response.json()) as { data?: Array<{ id?: string }> };
+  return (body.data ?? []).map((row) => row.id ?? "").filter(Boolean);
+}
+
+async function callModel(key: string, model: string, prompt: string): Promise<CallResult> {
+  const response = await fetchWithBackoff(`${baseUrl()}/chat/completions`, {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({
       model,
       temperature: 0,
+      reasoning_effort: "low",
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: "Return only valid JSON." },
@@ -300,7 +244,6 @@ async function callOpenAi(key: string, model: string, prompt: string): Promise<{
       ],
     }),
   });
-  if (!response.ok) throw new Error(`The scoring model returned HTTP ${response.status}.`);
   const body = (await response.json()) as {
     choices?: { message?: { content?: string } }[];
     usage?: { prompt_tokens?: number; completion_tokens?: number };
@@ -314,81 +257,16 @@ async function callOpenAi(key: string, model: string, prompt: string): Promise<{
   };
 }
 
-async function callBatchGemini(
-  key: string,
-  model: string,
-  jobs: { key: string; prompt: string }[],
-): Promise<Map<string, { text: string; input: number; output: number }>> {
-  const created = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:batchGenerateContent`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({
-      batch: {
-        display_name: "rq-rescore",
-        input_config: {
-          requests: {
-            requests: jobs.map((job) => ({
-              request: {
-                contents: [{ role: "user", parts: [{ text: job.prompt }] }],
-                generationConfig: { temperature: 0, responseMimeType: "application/json" },
-              },
-              metadata: { key: job.key },
-            })),
-          },
-        },
-      },
-    }),
-  });
-  if (!created.ok) throw new Error(`Batch submit returned HTTP ${created.status}.`);
-  const job = (await created.json()) as { name?: string };
-  if (!job.name) throw new Error("Batch submit returned no job name.");
-  const deadline = Date.now() + 20 * 60 * 1000;
-  let state = "";
-  let payload: {
-    state?: string;
-    dest?: { inlinedResponses?: { metadata?: { key?: string }; response?: { candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number } } }[] };
-    response?: { inlinedResponses?: { metadata?: { key?: string }; response?: { candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number } } }[] };
-  } = {};
-  while (Date.now() < deadline) {
-    const poll = await fetch(`https://generativelanguage.googleapis.com/v1beta/${job.name}`, {
-      headers: { "x-goog-api-key": key },
-    });
-    if (!poll.ok) throw new Error(`Batch poll returned HTTP ${poll.status}.`);
-    payload = (await poll.json()) as typeof payload;
-    state = payload.state ?? "";
-    if (["JOB_STATE_SUCCEEDED", "JOB_STATE_FAILED", "JOB_STATE_CANCELLED", "JOB_STATE_EXPIRED"].includes(state)) break;
-    await new Promise((resolve) => setTimeout(resolve, 15000));
+function agreement(finalChecks: Record<string, CheckAnswer>, reference: Record<string, Answer>) {
+  const ids = Object.keys(reference);
+  let matched = 0;
+  const mismatches: Array<{ check: string; model: Answer; reference: Answer }> = [];
+  for (const id of ids) {
+    const model = finalChecks[id]?.answer;
+    if (model === reference[id]) matched += 1;
+    else mismatches.push({ check: id, model: model ?? "no", reference: reference[id] });
   }
-  if (state !== "JOB_STATE_SUCCEEDED") throw new Error(`Batch job ended in ${state || "timeout"}.`);
-  const rows = payload.dest?.inlinedResponses ?? payload.response?.inlinedResponses ?? [];
-  const out = new Map<string, { text: string; input: number; output: number }>();
-  for (const row of rows) {
-    const id = row.metadata?.key;
-    const text = row.response?.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("") ?? "";
-    if (!id || !text) continue;
-    out.set(id, {
-      text,
-      input: row.response?.usageMetadata?.promptTokenCount ?? 0,
-      output: row.response?.usageMetadata?.candidatesTokenCount ?? 0,
-    });
-  }
-  if (out.size !== jobs.length) throw new Error(`Batch returned ${out.size} of ${jobs.length} readings.`);
-  return out;
-}
-
-function missingInputs(cacheDir: string, papers: PaperRef[]): string[] {
-  const missing: string[] = [];
-  for (const paper of papers) {
-    const text = path.join(cacheDir, "papers", `${paper.id}.md`);
-    const log = path.join(cacheDir, "source-logs", `${paper.id}.md`);
-    if (!fs.existsSync(text)) missing.push(text);
-    if (!fs.existsSync(log)) missing.push(log);
-  }
-  for (const n of [1, 2, 3]) {
-    const file = path.join(cacheDir, "prior", `rater${n}.json`);
-    if (!fs.existsSync(file)) missing.push(file);
-  }
-  return missing;
+  return { compared: ids.length, matched, mismatches };
 }
 
 async function main() {
@@ -405,14 +283,27 @@ async function main() {
   }
 
   console.log(`Benchmark papers: ${allPapers.length}. This run: ${papers.length}.`);
-  console.log(`Checks to re-ask when earlier readings agreed: ${reaskBase.join(", ")}`);
-
-  const missing = missingInputs(args.cacheDir, papers);
+  const missing = missingBenchmarkTexts(args.cacheDir, allPapers.map((paper) => paper.id));
   if (missing.length > 0) {
-    console.error("Cached inputs are missing. Nothing was downloaded.");
-    for (const file of missing.slice(0, 12)) console.error(`- ${file}`);
-    if (missing.length > 12) console.error(`- and ${missing.length - 12} more`);
+    console.error("Cached paper texts are missing. Nothing was downloaded.");
+    for (const id of missing) console.error(`- ${id}`);
     process.exit(2);
+  }
+  console.log("All 74 benchmark paper texts are in the cache.");
+
+  writeSourceLogs(args.cacheDir, allPapers.map((paper) => paper.id));
+  const prior = loadPrior(args.cacheDir);
+  const missingPrior = allPapers.filter((paper) => (prior[paper.id] ?? []).length < 3).map((paper) => paper.id);
+  if (missingPrior.length > 0) {
+    console.error("Earlier rater readings are missing for:");
+    for (const id of missingPrior) console.error(`- ${id}`);
+    process.exit(2);
+  }
+  console.log("Earlier readings cover all 74 benchmark papers.");
+
+  if (args.checkCache) {
+    console.log("Cache check finished. No model calls were made.");
+    return;
   }
 
   const key = apiKey();
@@ -421,17 +312,28 @@ async function main() {
     process.exit(2);
   }
 
-  const gemini = usingGemini(key);
-  const model = modelName(gemini);
-  const prior = loadPrior(args.cacheDir);
+  const listed = await listModels(key);
+  const flashIds = listed.filter((id) => /flash/i.test(id));
+  console.log(`Gemini models listed: ${listed.length}. Flash ids: ${flashIds.join(", ") || "none"}.`);
+  const model = chooseFlashModel(listed, process.env.RQ_MODEL_NAME);
+  console.log(`Using ${model} at ${baseUrl()} with temperature 0.`);
+
+  const reference = loadReferenceAnswers(args.cacheDir);
   fs.mkdirSync(args.outDir, { recursive: true });
 
+  const started = Date.now();
   let spent = 0;
+  let inputTokens = 0;
+  let outputTokens = 0;
+  let calls = 0;
   const results = [];
+
   for (const paper of papers) {
     const text = fs.readFileSync(path.join(args.cacheDir, "papers", `${paper.id}.md`), "utf8");
+    const items = sourceItems(args.cacheDir, paper.id);
     const sourceLog = fs.readFileSync(path.join(args.cacheDir, "source-logs", `${paper.id}.md`), "utf8");
-    const earlier = prior?.[paper.id] ?? [];
+    const methodText = openedMethodText(args.cacheDir, items);
+    const earlier = prior[paper.id] ?? [];
     const carried: Record<string, CheckAnswer> = {};
     const reask = [...reaskBase];
     for (const criterion of rubric.criteria) {
@@ -442,39 +344,27 @@ async function main() {
         else reask.push(check.id);
       }
     }
-    const prompt = buildPrompt(rubric, paper, text, sourceLog, reask);
-    const projected = estimateCost(model, estimateTokens(prompt), 1200, gemini);
+    const prompt = buildPrompt(rubric, paper, text, sourceLog, methodText, reask);
+    const projected = estimateCost(model, estimateTokens(prompt), 1200, false);
     if (spent + projected > args.maxCost) {
       console.error(`Stopping before paper ${paper.id}: estimated cost would pass USD ${args.maxCost}. Spent about USD ${spent.toFixed(4)}.`);
       break;
     }
 
     const readings: Reading[] = [];
+    const paperStarted = Date.now();
     const runOne = async (label: string) => {
-      const answer = gemini ? await callGemini(key, model, prompt) : await callOpenAi(key, model, prompt);
+      const answer = await callModel(key, model, prompt);
       const cost = estimateCost(model, answer.input, answer.output, false);
       spent += cost;
-      console.log(`${paper.id} ${label}: input ${answer.input}, output ${answer.output}, estimated USD ${cost.toFixed(4)}, running USD ${spent.toFixed(4)}`);
+      inputTokens += answer.input;
+      outputTokens += answer.output;
+      calls += 1;
+      console.log(`${paper.id} ${label}: input ${answer.input}, output ${answer.output}, paid-equivalent USD ${cost.toFixed(4)}, running USD ${spent.toFixed(4)}`);
       readings.push(parseReading(answer.text, reask));
     };
 
-    if (gemini) {
-      try {
-        const batch = await callBatchGemini(key, model, [{ key: `${paper.id}-1`, prompt }]);
-        const answer = batch.get(`${paper.id}-1`);
-        if (!answer) throw new Error("Batch reading missing.");
-        const cost = estimateCost(model, answer.input || estimateTokens(prompt), answer.output || 1200, true);
-        spent += cost;
-        console.log(`${paper.id} reading 1 batch: input ${answer.input}, output ${answer.output}, estimated USD ${cost.toFixed(4)}, running USD ${spent.toFixed(4)}`);
-        readings.push(parseReading(answer.text, reask));
-      } catch (error) {
-        console.log(`${paper.id}: batch unavailable (${error instanceof Error ? error.message : "error"}). Using one direct reading.`);
-        await runOne("reading 1");
-      }
-    } else {
-      await runOne("reading 1");
-    }
-
+    await runOne("reading 1");
     const mergedFirst = { ...carried, ...readings[0].checks };
     const needsMore = lowConfidence(readings[0]) || nearLevelBoundary(rubric, mergedFirst);
     if (needsMore) {
@@ -507,6 +397,8 @@ async function main() {
       rubric,
       norms,
     );
+    const ref = reference[paper.id];
+    const compared = ref ? agreement(finalChecks, ref.answers) : { compared: 0, matched: 0, mismatches: [] };
     results.push({
       id: paper.id,
       round: paper.round,
@@ -515,8 +407,12 @@ async function main() {
       old_core: paper.oldCore,
       new_core: score.core,
       readings: readings.length,
+      seconds: Number(((Date.now() - paperStarted) / 1000).toFixed(1)),
+      reference: ref?.basis ?? "none",
+      agreement: compared,
       reasked: reask,
       carried: Object.keys(carried),
+      answers: Object.fromEntries(Object.entries(finalChecks).map(([id, check]) => [id, check.answer])),
     });
     if (spent > args.maxCost) {
       console.error(`Stopping: estimated cost USD ${spent.toFixed(4)} passed USD ${args.maxCost}.`);
@@ -524,10 +420,32 @@ async function main() {
     }
   }
 
+  const elapsed = Number(((Date.now() - started) / 1000).toFixed(1));
+  const compared = results.reduce((sum, row) => sum + row.agreement.compared, 0);
+  const matched = results.reduce((sum, row) => sum + row.agreement.matched, 0);
   const outFile = path.join(args.outDir, args.pilot ? "pilot.json" : "full.json");
-  fs.writeFileSync(outFile, JSON.stringify({ model, spent_usd: Number(spent.toFixed(4)), papers: results }, null, 2));
+  fs.writeFileSync(
+    outFile,
+    JSON.stringify(
+      {
+        model,
+        base_url: baseUrl(),
+        free_tier: true,
+        elapsed_seconds: elapsed,
+        calls,
+        input_tokens: inputTokens,
+        output_tokens: outputTokens,
+        paid_equivalent_usd: Number(spent.toFixed(4)),
+        agreement: { compared, matched, rate: compared ? Number((matched / compared).toFixed(3)) : null },
+        papers: results,
+      },
+      null,
+      2,
+    ),
+  );
   console.log(`Wrote ${outFile}`);
-  console.log(`Estimated cost USD ${spent.toFixed(4)}`);
+  console.log(`Agreement ${matched}/${compared}. Time ${elapsed}s. Tokens input ${inputTokens}, output ${outputTokens}.`);
+  console.log(`Free-tier billed cost USD 0. Paid-equivalent USD ${spent.toFixed(4)}.`);
 }
 
 main().catch((error) => {

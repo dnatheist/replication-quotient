@@ -42,3 +42,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Cached benchmark full texts and earlier readings. Some texts are not openly licensed.
+/data/rescore-cache/

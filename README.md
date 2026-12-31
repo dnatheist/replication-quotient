@@ -20,7 +20,7 @@ The public site stays in demo mode and shows a worked example unless `RQ_LIVE_SC
 npm run rescore -- --pilot --max-cost 10
 ```
 
-The rescore reads cached paper text and source logs. It does not download papers or open new sources.
+The rescore reads `data/rescore-cache/`. That folder stays out of the repository because some full texts are not openly licensed for redistribution. The script builds each paper's source log from the cached supplement and method inventories. It does not download papers or open new sources. It calls the Gemini OpenAI-compatible endpoint and uses the current Flash model from the model list, unless `RQ_MODEL_NAME` is set. Free-tier rate limits are retried with backoff.
 
 ## Run locally
 
