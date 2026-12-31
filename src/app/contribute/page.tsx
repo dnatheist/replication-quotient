@@ -12,6 +12,8 @@ interface ContributeContent {
   useful: string[];
   weights_note: string;
   contact_note: string;
+  repo_url: string;
+  repo_label: string;
 }
 
 export const metadata = { title: "Contribute" };
@@ -34,7 +36,10 @@ export default function ContributePage() {
         ))}
       </ul>
       <p>{copy.weights_note}</p>
-      <p>{copy.contact_note}</p>
+      <p>
+        {copy.contact_note}{" "}
+        <a href={copy.repo_url}>{copy.repo_label}</a>
+      </p>
     </>
   );
 }
