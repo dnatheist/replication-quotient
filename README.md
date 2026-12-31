@@ -32,15 +32,15 @@ npm run dev
 
 Open http://localhost:3000.
 
-To enable live scoring, set `RQ_LIVE_SCORING=1` and the server-side model variables. Do not put the key in client code. Do not enable live scoring with a free-tier key.
+To enable live scoring, set `RQ_LIVE_SCORING=1` and `RQ_MODEL_API_KEY`. Do not put the key in client code. Do not enable live scoring with a free-tier key. Leave `RQ_LIVE_SCORING` unset until live scoring should be on.
+
+Live scoring defaults to Google Gemini, using the OpenAI-compatible endpoint `https://generativelanguage.googleapis.com/v1beta/openai/` and the Flash model `gemini-3.8-flash`, the same model and endpoint as the benchmark rescore. `RQ_MODEL_PROVIDER`, `RQ_MODEL_NAME` and `RQ_MODEL_BASE_URL` are optional overrides. Live scores use rubric `rq-blind-3` and the recentred calibration M = 93.59, S = 8.1563.
 
 ```bash
 RQ_MODEL_API_KEY=...
-RQ_MODEL_PROVIDER=openai
-RQ_MODEL_NAME=gpt-4o-mini
 ```
 
-Other providers: `groq`, `openrouter`, `anthropic`, or `openai-compatible` with `RQ_MODEL_BASE_URL`. `OPENAI_API_KEY`, `GROQ_API_KEY` and `OPENROUTER_API_KEY` are accepted as fallbacks.
+Other providers, when `RQ_MODEL_PROVIDER` is set: `openai`, `groq`, `openrouter`, `anthropic`, or `openai-compatible` with `RQ_MODEL_BASE_URL`. `OPENAI_API_KEY`, `GROQ_API_KEY` and `OPENROUTER_API_KEY` are accepted as fallbacks.
 
 ## Live scores
 

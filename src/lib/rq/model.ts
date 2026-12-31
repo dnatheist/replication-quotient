@@ -29,17 +29,15 @@ function apiKey(): string | undefined {
 }
 
 function provider(): string {
-  if (process.env.RQ_MODEL_PROVIDER) return process.env.RQ_MODEL_PROVIDER;
-  if (process.env.GROQ_API_KEY && !process.env.RQ_MODEL_API_KEY && !process.env.OPENAI_API_KEY) return "groq";
-  if (process.env.OPENROUTER_API_KEY && !process.env.RQ_MODEL_API_KEY && !process.env.OPENAI_API_KEY) return "openrouter";
-  return "openai";
+  return process.env.RQ_MODEL_PROVIDER || "gemini";
 }
 
 function modelName(): string {
   if (process.env.RQ_MODEL_NAME) return process.env.RQ_MODEL_NAME;
   if (provider() === "groq") return "llama-3.1-8b-instant";
   if (provider() === "anthropic") return "claude-3-5-haiku-latest";
-  return "gpt-4o-mini";
+  if (provider() === "openai" || provider() === "openrouter") return "gpt-4o-mini";
+  return "gemini-3.8-flash";
 }
 
 function baseUrl(): string {
@@ -47,7 +45,12 @@ function baseUrl(): string {
   if (provider() === "groq") return "https://api.groq.com/openai/v1";
   if (provider() === "openrouter") return "https://openrouter.ai/api/v1";
   if (provider() === "anthropic") return "https://api.anthropic.com";
-  return "https://api.openai.com/v1";
+  if (provider() === "openai") return "https://api.openai.com/v1";
+  return "https://generativelanguage.googleapis.com/v1beta/openai";
+}
+
+export function liveModelSettings(): { provider: string; model: string; baseUrl: string } {
+  return { provider: provider(), model: modelName(), baseUrl: baseUrl() };
 }
 
 export function buildPrompt(text: string, links: FollowedLink[], field?: string, doi?: string): string {
