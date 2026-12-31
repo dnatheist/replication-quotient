@@ -42,6 +42,23 @@ RQ_MODEL_NAME=gpt-4o-mini
 
 Other providers: `groq`, `openrouter`, `anthropic`, or `openai-compatible` with `RQ_MODEL_BASE_URL`. `OPENAI_API_KEY`, `GROQ_API_KEY` and `OPENROUTER_API_KEY` are accepted as fallbacks.
 
+## Page copy
+
+Human-readable page text lives in `content/`. Edit the file for a page, then reload the site. The pages read these files directly.
+
+- `content/site.yaml` — site name, navigation, footer and skip link
+- `content/home.yaml` — home page, including the benchmark plot labels
+- `content/score.yaml` — score page form, buttons and messages
+- `content/score-report.yaml` — score report headings and labels
+- `content/how-it-works.yaml` — How RQ works page
+- `content/improve.yaml` — Improve replication page
+- `content/open-science.yaml` — Open science page
+- `content/integrity.yaml` — Research integrity page
+- `content/contribute.yaml` — Contribute page
+- `content/about.yaml` — About page
+
+Rubric wording, check prompts and changelog text stay in `rubric/`.
+
 ## Update the rubric
 
 1. Edit `rubric/rq-rubric.v1.yaml`.
@@ -57,7 +74,7 @@ Do not change the criterion weights unless that review has been decided. The cur
 2. Run `npm run norms:build`.
 3. Run `npm test`. The tests recompute every rq-blind-3 benchmark RQ from the stored core scores.
 
-The RQ calibration is frozen at M = 78.5417 and S = 7.9015, the mean and sample SD of the 24 round 2 core scores. Position norms use the benchmark to date and do not change that calibration.
+The RQ calibration is M = 93.59 and S = 8.1563, the mean and sample SD of the 200 benchmark core scores, recorded on 31 December 2026. The previous frozen values, M = 78.5417 and S = 7.9015 from the 24 round 2 papers, stay documented in the rubric file.
 
 ## Scoring formula
 
@@ -71,7 +88,7 @@ Each check is yes = 1, partial = 0.5, no = 0. The share of applicable checks sel
 Core is the sum of the six levels. Then:
 
 ```text
-RQ = round(100 + 15 × (core − 78.5417) / 7.9015, 1)
+RQ = round(100 + 15 × (core − 93.59) / 8.1563, 1)
 ```
 
 ## Licences

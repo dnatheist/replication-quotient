@@ -8,7 +8,17 @@ function formatScore(value: number): string {
   return value.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1");
 }
 
-export function RqDistribution() {
+export function RqDistribution({
+  copy,
+}: {
+  copy: {
+    chart_title: string;
+    chart_desc: string;
+    chart_mean: string;
+    chart_axis: string;
+    chart_caption: string;
+  };
+}) {
   const { mean, sd, n } = norms.position.summary;
   const chart = buildDistributionChart(norms.position.rq_values, mean, sd);
   const meanLabel = formatScore(mean);
@@ -23,9 +33,14 @@ export function RqDistribution() {
         role="img"
         aria-labelledby="rq-distribution-title rq-distribution-desc"
       >
-        <title id="rq-distribution-title">Distribution of benchmark RQ scores</title>
+        <title id="rq-distribution-title">{copy.chart_title}</title>
         <desc id="rq-distribution-desc">
-          {`Curve of ${n} benchmark RQ scores. Mean ${meanLabel}. One standard deviation is ${sdLabel}, from ${lowLabel} to ${highLabel}.`}
+          {copy.chart_desc
+            .replace("{n}", String(n))
+            .replace("{mean}", meanLabel)
+            .replace("{sd}", sdLabel)
+            .replace("{low}", lowLabel)
+            .replace("{high}", highLabel)}
         </desc>
         <rect
           x={chart.sdLowX}
@@ -61,7 +76,7 @@ export function RqDistribution() {
           −1 SD
         </text>
         <text x={chart.meanX} y={22} textAnchor="middle" className="rq-distribution-mean-label">
-          Mean {meanLabel}
+          {copy.chart_mean.replace("{mean}", meanLabel)}
         </text>
         <text x={chart.sdHighX} y={chart.plot.top - 14} textAnchor="middle" className="rq-distribution-label">
           +1 SD
@@ -82,11 +97,11 @@ export function RqDistribution() {
           </g>
         ))}
         <text x={(chart.plot.left + chart.plot.right) / 2} y={chart.height - 10} textAnchor="middle" className="rq-distribution-axis-title">
-          Replication Quotient
+          {copy.chart_axis}
         </text>
       </svg>
       <figcaption>
-        RQ scores of the {n} papers in the current benchmark. Mean {meanLabel}. Standard deviation {sdLabel}.
+        {copy.chart_caption.replace("{n}", String(n)).replace("{mean}", meanLabel).replace("{sd}", sdLabel)}
       </figcaption>
     </figure>
   );

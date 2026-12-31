@@ -1,27 +1,53 @@
 import type { ScoreResult } from "@/lib/rq/types";
 
-const levelName: Record<string, string> = {
-  full: "Full marks",
-  two_thirds: "About two thirds",
-  third: "About a third",
-  zero: "No marks",
-};
+export interface ReportCopy {
+  out_of_scope: string;
+  demo_mode: string;
+  demo_fallback: string;
+  core_label: string;
+  benchmark_note: string;
+  openness_separate: string;
+  low_n_title: string;
+  exempt: string;
+  low_n_help: string;
+  criteria_title: string;
+  check_headers: string[];
+  level_full: string;
+  level_two_thirds: string;
+  level_third: string;
+  level_zero: string;
+  openness_title: string;
+  openness_never: string;
+  suggestions_title: string;
+  no_suggestions: string;
+  links_title: string;
+  notes_title: string;
+}
 
 export function ScoreReport({
   score,
   demo,
   message,
   sources,
+  copy,
 }: {
   score: ScoreResult;
   demo?: boolean;
   message?: string;
   sources?: { url: string; kind: string; status: string; note?: string }[];
+  copy: ReportCopy;
 }) {
+  const levelName: Record<string, string> = {
+    full: copy.level_full,
+    two_thirds: copy.level_two_thirds,
+    third: copy.level_third,
+    zero: copy.level_zero,
+  };
+
   if (score.out_of_scope) {
     return (
       <section className="panel" aria-live="polite">
-        <h2>Out of scope</h2>
+        <h2>{copy.out_of_scope}</h2>
         <p>{score.out_of_scope_reason}</p>
       </section>
     );
@@ -31,8 +57,7 @@ export function ScoreReport({
     <section aria-live="polite">
       {demo ? (
         <p className="banner warn">
-          <strong>Demo mode.</strong>{" "}
-          {message || "Live scoring is off. This is a worked example, not a score of your upload."}
+          <strong>{copy.demo_mode}</strong> {message || copy.demo_fallback}
         </p>
       ) : null}
       <div className="panel score-hero">
@@ -43,31 +68,28 @@ export function ScoreReport({
           </div>
         </div>
         <div>
-          <h2>Core {score.core} / 100</h2>
+          <h2>
+            {copy.core_label} {score.core} / 100
+          </h2>
           <p>{score.position.summary}</p>
-          <p className="help">
-            The benchmark median is above 120, because later rounds scored higher than the original calibration set. An RQ near
-            100 is close to that original mean, not the middle of the current benchmark.
-          </p>
+          <p className="help">{copy.benchmark_note}</p>
           <p>
-            Rubric {score.rubric_version}. Openness is separate: {score.openness.score} / {score.openness.max}. {score.openness.note}
+            Rubric {score.rubric_version}. {copy.openness_separate}: {score.openness.score} / {score.openness.max}.{" "}
+            {score.openness.note}
           </p>
         </div>
       </div>
 
-      <h2>Low-n check</h2>
+      <h2>{copy.low_n_title}</h2>
       <div className="panel">
         <p>
-          <span className={`pill ${score.low_n.answer}`}>{score.low_n.exempt ? "Exempt" : score.low_n.answer}</span>{" "}
+          <span className={`pill ${score.low_n.answer}`}>{score.low_n.exempt ? copy.exempt : score.low_n.answer}</span>{" "}
           {score.low_n.summary}
         </p>
-        <p className="help">
-          The check counts independent units, not repeated measurements. Descriptive studies that make no significance claims are
-          not marked down for low n.
-        </p>
+        <p className="help">{copy.low_n_help}</p>
       </div>
 
-      <h2>Criteria</h2>
+      <h2>{copy.criteria_title}</h2>
       {score.criteria.map((criterion) => (
         <article className="panel" key={criterion.id} style={{ marginBottom: "0.8rem" }}>
           <h3>
@@ -79,9 +101,9 @@ export function ScoreReport({
           <table>
             <thead>
               <tr>
-                <th>Check</th>
-                <th>Answer</th>
-                <th>Evidence</th>
+                {copy.check_headers.map((header) => (
+                  <th key={header}>{header}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -102,18 +124,18 @@ export function ScoreReport({
         </article>
       ))}
 
-      <h2>Openness, reported separately</h2>
+      <h2>{copy.openness_title}</h2>
       <div className="panel">
         <p>
           Data {score.openness.data} · Code {score.openness.code} · Open access {score.openness.open_access} · Total{" "}
           {score.openness.score} / {score.openness.max}
         </p>
-        <p className="help">Openness never changes the RQ.</p>
+        <p className="help">{copy.openness_never}</p>
       </div>
 
-      <h2>Suggestions, most useful first</h2>
+      <h2>{copy.suggestions_title}</h2>
       {score.suggestions.length === 0 ? (
-        <p>No missed or partial checks. Keep the same standard if you add analyses or supplements.</p>
+        <p>{copy.no_suggestions}</p>
       ) : (
         <ol className="tips">
           {score.suggestions.map((suggestion) => (
@@ -129,7 +151,7 @@ export function ScoreReport({
 
       {sources && sources.length > 0 ? (
         <>
-          <h2>Links considered</h2>
+          <h2>{copy.links_title}</h2>
           <ul>
             {sources.map((source) => (
               <li key={source.url}>
@@ -143,7 +165,7 @@ export function ScoreReport({
 
       {score.notes.length > 0 ? (
         <>
-          <h2>Notes</h2>
+          <h2>{copy.notes_title}</h2>
           <ul>
             {score.notes.map((note) => (
               <li key={note}>{note}</li>

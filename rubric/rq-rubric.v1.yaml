@@ -11,6 +11,13 @@ formula:
   sd: 15
   expression: "RQ = 100 + 15 × (core − M) / S"
   rounding: 1
+  core_mean: 93.59
+  core_sd: 8.1563
+  calibrated: "2026-12-31"
+  calibration_n: 200
+  previous_core_mean: 78.5417
+  previous_core_sd: 7.9015
+  previous_note: "Frozen on 17 December 2026 from the 24 round 2 core scores. Kept here for comparison. The site now uses core_mean and core_sd from the 200-paper benchmark."
 check_points:
   yes: 1
   partial: 0.5

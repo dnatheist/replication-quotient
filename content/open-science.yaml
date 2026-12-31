@@ -1,0 +1,70 @@
+title: Open science
+lede: Replication is easier when the paper, the data and the code can be read and reused. This site supports open science, open publishing and open data, and it keeps those choices visible without folding them into the RQ.
+openness_text: "Openness is reported as its own score out of 13: data, code and open access. A repository link counts positively until it is shown to be broken, empty or restricted. Sharing does not inflate RQ, and a paywall does not lower it. The two answer different questions, and both are worth doing well."
+share_title: Where to share and publish
+order_title: A practical order
+order:
+  - Give the paper a preprint if the field and the journal allow it, so the work can be read while review is under way.
+  - Deposit data in a repository that issues a DOI, and cite that DOI in the paper.
+  - Archive the analysis code, for example with a GitHub release linked to Zenodo, or with Software Heritage.
+  - Use ORCID for authors and CRediT for who did what.
+  - Choose a journal listed in DOAJ if open access is the goal, and use Unpaywall to find a legal open copy of related work.
+closing: FAIR data are findable, accessible, interoperable and reusable. re3data helps you choose a repository that fits the discipline. Peer Community In and the eLife model are examples of review that can sit beside, or in place of, a traditional journal decision.
+links:
+  - name: Open Science Framework
+    href: https://osf.io/
+    note: Projects, preregistration and files.
+  - name: Zenodo
+    href: https://zenodo.org/
+    note: General repository with DOIs for data, code and documents.
+  - name: Dryad
+    href: https://datadryad.org/
+    note: Curated repository for research data.
+  - name: Figshare
+    href: https://figshare.com/
+    note: Repository for figures, data and other outputs.
+  - name: GitHub and Zenodo DOIs
+    href: https://docs.github.com/en/repositories/archiving-a-github-repository/referencing-and-citing-content
+    note: Archive a release and cite it with a DOI.
+  - name: re3data
+    href: https://www.re3data.org/
+    note: Registry of research data repositories.
+  - name: FAIR principles
+    href: https://www.go-fair.org/fair-principles/
+    note: Findable, accessible, interoperable and reusable data.
+  - name: DOAJ
+    href: https://doaj.org/about/
+    note: Directory of open access journals.
+  - name: arXiv
+    href: https://arxiv.org/
+    note: Preprints in physics, mathematics, computer science and related fields.
+  - name: bioRxiv
+    href: https://www.biorxiv.org/
+    note: Preprints in biology.
+  - name: medRxiv
+    href: https://www.medrxiv.org/
+    note: Preprints in medicine and health.
+  - name: EcoEvoRxiv
+    href: https://ecoevorxiv.org/
+    note: Preprints in ecology, evolution and conservation.
+  - name: Peer Community In
+    href: https://peercommunityin.org/
+    note: Peer review of preprints, independent of journals.
+  - name: eLife model
+    href: https://elifesciences.org/about
+    note: Reviewed preprints and public reviews.
+  - name: ORCID
+    href: https://orcid.org/
+    note: Persistent researcher identifiers.
+  - name: CRediT
+    href: https://credit.niso.org/
+    note: Contributor roles for papers.
+  - name: TOP Guidelines
+    href: https://www.cos.io/initiatives/top-guidelines
+    note: Transparency and openness standards for journals.
+  - name: Software Heritage
+    href: https://www.softwareheritage.org/
+    note: Archive and cite software source code.
+  - name: Unpaywall
+    href: https://unpaywall.org/
+    note: Find a legal open copy of a paper.

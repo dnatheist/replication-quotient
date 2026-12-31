@@ -34,6 +34,7 @@ const GEMINI_OPENAI_BASE = "https://generativelanguage.googleapis.com/v1beta/ope
 interface Args {
   pilot: boolean;
   extra: boolean;
+  batch200: boolean;
   checkCache: boolean;
   maxCost: number;
   cacheDir: string;
@@ -68,6 +69,7 @@ function parseArgs(argv: string[]): Args {
   const args: Args = {
     pilot: false,
     extra: false,
+    batch200: false,
     checkCache: false,
     maxCost: 10,
     cacheDir: path.join(root, "data/rescore-cache"),
@@ -77,6 +79,7 @@ function parseArgs(argv: string[]): Args {
     const arg = argv[i];
     if (arg === "--pilot") args.pilot = true;
     else if (arg === "--extra") args.extra = true;
+    else if (arg === "--batch200") args.batch200 = true;
     else if (arg === "--check-cache") args.checkCache = true;
     else if (arg === "--max-cost") args.maxCost = Number(argv[++i]);
     else if (arg === "--cache") args.cacheDir = path.resolve(argv[++i]);
@@ -109,6 +112,23 @@ function benchmarkPapers(): PaperRef[] {
     oldCore: Number(row.adjudicated_core),
   }));
   return [...round2, ...round4];
+}
+
+function batch200Papers(cacheDir: string): PaperRef[] {
+  const file = path.join(cacheDir, "batch200.json");
+  const rows = JSON.parse(fs.readFileSync(file, "utf8")) as Array<{
+    id: string;
+    title: string;
+    journal: string;
+  }>;
+  return rows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    field: row.journal,
+    round: "round4",
+    oldRq: 0,
+    oldCore: 0,
+  }));
 }
 
 function extraPapers(cacheDir: string): PaperRef[] {
@@ -328,38 +348,43 @@ async function main() {
   const reaskBase = checksToReask(rubric, previous.checks);
   const allPapers = benchmarkPapers();
   const extra = args.extra ? extraPapers(args.cacheDir) : [];
-  const papers = args.extra ? extra : args.pilot ? allPapers.filter((paper) => PILOT_IDS.includes(paper.id)) : allPapers;
+  const batch = args.batch200 ? batch200Papers(args.cacheDir) : [];
+  const papers = args.batch200 ? batch : args.extra ? extra : args.pilot ? allPapers.filter((paper) => PILOT_IDS.includes(paper.id)) : allPapers;
   if (args.pilot && papers.length !== PILOT_IDS.length) {
     throw new Error("Pilot paper ids were not all found in the benchmark.");
   }
   if (args.extra && papers.length !== 26) {
     throw new Error("The extra open-access set does not contain 26 papers.");
   }
+  if (args.batch200 && papers.length !== 100) {
+    throw new Error("The new open-access batch does not contain 100 papers.");
+  }
 
   console.log(`Benchmark papers: ${allPapers.length}. This run: ${papers.length}.`);
-  const textIds = args.extra ? papers.map((paper) => paper.id) : allPapers.map((paper) => paper.id);
+  const scoped = args.extra || args.batch200;
+  const textIds = scoped ? papers.map((paper) => paper.id) : allPapers.map((paper) => paper.id);
   const missing = missingBenchmarkTexts(args.cacheDir, textIds);
   if (missing.length > 0) {
     console.error("Cached paper texts are missing. Nothing was downloaded.");
     for (const id of missing) console.error(`- ${id}`);
     process.exit(2);
   }
-  console.log(args.extra ? "All 26 extra paper texts are in the cache." : "All 74 benchmark paper texts are in the cache.");
+  console.log(scoped ? `All ${papers.length} paper texts for this run are in the cache.` : "All benchmark paper texts for this run are in the cache.");
 
   writeSourceLogs(args.cacheDir, textIds);
   const prior = loadPrior(args.cacheDir);
   const missingPrior = papers.filter((paper) => (prior[paper.id] ?? []).length < 3).map((paper) => paper.id);
-  if (missingPrior.length > 0 && !args.extra) {
+  if (missingPrior.length > 0 && !scoped) {
     console.error("Earlier rater readings are missing for:");
     for (const id of missingPrior) console.error(`- ${id}`);
     process.exit(2);
   }
-  if (missingPrior.length > 0 && args.extra) {
-    console.log(`Earlier rater readings are missing for ${missingPrior.length} extra papers. Every check will be asked.`);
+  if (missingPrior.length > 0 && scoped) {
+    console.log(`Earlier rater readings are missing for ${missingPrior.length} papers. Every check will be asked.`);
   } else {
-    console.log(args.extra ? "Earlier readings cover the extra papers." : "Earlier readings cover all 74 benchmark papers.");
+    console.log("Earlier readings cover the papers in this run.");
   }
-  for (const id of ["23", "71"]) {
+  for (const id of scoped ? [] : ["23", "71"]) {
     const items = sourceItems(args.cacheDir, id).filter((item) => item.kind === "supplement");
     const present = items.filter((item) => item.status === "opened" && item.textFile);
     console.log(`Paper ${id}: ${present.length} of ${items.length} supplements have converted text.`);
@@ -394,9 +419,9 @@ async function main() {
   let inputTokens = 0;
   let outputTokens = 0;
   const results: Array<Record<string, unknown>> = [];
-  const outFile = path.join(args.outDir, args.pilot ? "pilot.json" : args.extra ? "extra.json" : "full.json");
+  const outFile = path.join(args.outDir, args.pilot ? "pilot.json" : args.batch200 ? "batch200.json" : args.extra ? "extra.json" : "full.json");
   const pilotFile = path.join(args.outDir, "pilot.json");
-  if (!args.pilot && !args.extra && !fs.existsSync(outFile) && fs.existsSync(pilotFile)) {
+  if (!args.pilot && !args.extra && !args.batch200 && !fs.existsSync(outFile) && fs.existsSync(pilotFile)) {
     fs.copyFileSync(pilotFile, outFile);
     console.log(`Seeded ${outFile} from the pilot results.`);
   }
@@ -505,7 +530,7 @@ async function main() {
     try {
       await runOne("reading 1");
       const mergedFirst = { ...carried, ...readings[0].checks };
-      const needsMore = args.extra || lowConfidence(readings[0]) || nearLevelBoundary(rubric, mergedFirst);
+      const needsMore = args.extra || args.batch200 || lowConfidence(readings[0]) || nearLevelBoundary(rubric, mergedFirst);
       if (needsMore) {
         if (spent + projected * 2 > args.maxCost) {
           console.error(`Stopping before extra readings for ${paper.id}: estimated cost would pass USD ${args.maxCost}.`);

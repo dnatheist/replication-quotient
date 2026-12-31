@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import yaml from "yaml";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -79,15 +80,9 @@ function rqFromCore(core, m, s) {
   return round(100 + 15 * ((core - m) / s), 1);
 }
 
-const calibrationRows = readCsv("data/benchmark/round2_calibration_cores.csv");
-const cores = calibrationRows.map((row) => Number(row.core));
-const coreMean = mean(cores);
-const coreSd = sampleSd(cores);
-
-if (round(coreMean, 4) !== 78.5417 || round(coreSd, 4) !== 7.9015) {
-  console.error(`Calibration drifted: M=${coreMean}, S=${coreSd}`);
-  process.exit(1);
-}
+const rubric = yaml.parse(fs.readFileSync(path.join(root, "rubric/rq-rubric.v1.yaml"), "utf8"));
+const coreMean = rubric.formula.core_mean;
+const coreSd = rubric.formula.core_sd;
 
 const pooled = readCsv("data/benchmark/rq_blind_3_papers.csv").map((row) => ({
   id: row.id,
@@ -101,13 +96,19 @@ const pooled = readCsv("data/benchmark/rq_blind_3_papers.csv").map((row) => ({
   one_reading: row.one_reading === "yes",
 }));
 
-if (pooled.length !== 100) {
-  console.error(`Expected 100 rq-blind-3 benchmark papers, found ${pooled.length}.`);
+if (pooled.length !== 200) {
+  console.error(`Expected 200 rq-blind-3 benchmark papers, found ${pooled.length}.`);
+  process.exit(1);
+}
+
+const cores = pooled.map((row) => row.core);
+if (round(mean(cores), 2) !== coreMean || round(sampleSd(cores), 4) !== coreSd) {
+  console.error(`Calibration does not match the benchmark cores: M=${mean(cores)}, S=${sampleSd(cores)}`);
   process.exit(1);
 }
 
 for (const row of pooled) {
-  const expected = rqFromCore(row.core, 78.5417, 7.9015);
+  const expected = rqFromCore(row.core, coreMean, coreSd);
   if (expected !== row.rq) {
     console.error(`rq-blind-3 RQ mismatch for ${row.id}: ${expected} vs ${row.rq}`);
     process.exit(1);
@@ -115,7 +116,7 @@ for (const row of pooled) {
 }
 
 const byField = {};
-for (const field of ["freshwater", "ecosystem science", "environmental science", "open access"]) {
+for (const field of [...new Set(pooled.map((row) => row.field))].sort()) {
   const values = pooled.filter((row) => row.field === field).map((row) => row.rq);
   byField[field] = { ...summarise(values), rq_values: values };
 }
@@ -124,15 +125,15 @@ const norms = {
   generated_at: "2026-12-31",
   rubric_version: "rq-blind-3",
   calibration: {
-    source: "Mean and sample SD of the 24 round 2 single-rater core scores. Frozen so later RQ values stay comparable.",
-    n: cores.length,
-    core_mean: 78.5417,
-    core_sd: 7.9015,
-    note: "RQ = 100 + 15 × (core − M) / S, rounded to 1 decimal. Norms for position use the benchmark to date and do not change M or S.",
+    source: `Mean and sample SD of the ${pooled.length} benchmark core scores, recentred on ${rubric.formula.calibrated}. Previous frozen values: M = ${rubric.formula.previous_core_mean}, S = ${rubric.formula.previous_core_sd}.`,
+    n: pooled.length,
+    core_mean: coreMean,
+    core_sd: coreSd,
+    note: "RQ = 100 + 15 × (core − M) / S, rounded to 1 decimal. The benchmark mean RQ is 100 and the SD is 15.",
   },
   position: {
     source:
-      "RQ under rq-blind-3 for 100 papers: the earlier 74-paper benchmark plus 26 open-access papers. M and S stay frozen at the round 2 calibration.",
+      "RQ under rq-blind-3 for 200 papers: the earlier 100-paper benchmark plus 50 PeerJ and 50 PLOS ONE papers. M and S are the mean and sample SD of these 200 core scores.",
     n: pooled.length,
     rq_values: pooled.map((row) => row.rq),
     summary: summarise(pooled.map((row) => row.rq)),

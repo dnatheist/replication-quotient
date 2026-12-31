@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
+import { loadContent } from "@/lib/content";
 import "./globals.css";
 
 const sans = Source_Sans_3({
@@ -13,13 +14,24 @@ const serif = Source_Serif_4({
   variable: "--font-serif",
 });
 
+interface SiteContent {
+  brand: string;
+  tagline: string;
+  skip: string;
+  nav_label: string;
+  nav: { href: string; label: string }[];
+  footer: string;
+  metadata_description: string;
+}
+
+const site = loadContent<SiteContent>("site");
+
 export const metadata: Metadata = {
   title: {
-    default: "Replication Quotient",
-    template: "%s · Replication Quotient",
+    default: site.brand,
+    template: `%s · ${site.brand}`,
   },
-  description:
-    "Score a paper's methods and results for replicability, and get practical suggestions. Open science, open data and open publishing.",
+  description: site.metadata_description,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -27,7 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <head>
         <meta name="theme-color" content="#0f5c63" />
-        <meta property="og:title" content="Replication Quotient" />
+        <meta property="og:title" content={site.brand} />
         <meta property="og:image" content="/og.jpg" />
         <meta property="og:image:type" content="image/jpeg" />
         <meta property="og:image:width" content="1200" />
@@ -36,17 +48,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className={`${sans.variable} ${serif.variable}`}>
         <a className="skip" href="#content">
-          Skip to content
+          {site.skip}
         </a>
-        <SiteHeader />
+        <SiteHeader brand={site.brand} tagline={site.tagline} navLabel={site.nav_label} links={site.nav} />
         <main id="content" className="wrap">
           {children}
         </main>
         <footer className="site-footer">
-          <div className="wrap">
-            Replication Quotient helps authors make papers easier to repeat. Uploaded drafts are scored in memory and not stored.
-            Rubric and documentation are offered under CC BY 4.0; code under MIT.
-          </div>
+          <div className="wrap">{site.footer}</div>
         </footer>
       </body>
     </html>

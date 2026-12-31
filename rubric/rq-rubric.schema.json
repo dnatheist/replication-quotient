@@ -26,13 +26,20 @@
     "formula": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "mean", "sd", "expression", "rounding"],
+      "required": ["name", "mean", "sd", "expression", "rounding", "core_mean", "core_sd", "calibrated", "calibration_n", "previous_core_mean", "previous_core_sd", "previous_note"],
       "properties": {
         "name": { "const": "iq-style" },
         "mean": { "type": "number" },
         "sd": { "type": "number" },
         "expression": { "type": "string" },
-        "rounding": { "type": "integer", "minimum": 0 }
+        "rounding": { "type": "integer", "minimum": 0 },
+        "core_mean": { "type": "number" },
+        "core_sd": { "type": "number" },
+        "calibrated": { "type": "string" },
+        "calibration_n": { "type": "integer", "minimum": 1 },
+        "previous_core_mean": { "type": "number" },
+        "previous_core_sd": { "type": "number" },
+        "previous_note": { "type": "string" }
       }
     },
     "check_points": {

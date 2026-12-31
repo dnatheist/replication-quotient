@@ -32,6 +32,13 @@ export interface Rubric {
     sd: number;
     expression: string;
     rounding: number;
+    core_mean: number;
+    core_sd: number;
+    calibrated: string;
+    calibration_n: number;
+    previous_core_mean: number;
+    previous_core_sd: number;
+    previous_note: string;
   };
   check_points: { yes: number; partial: number; no: number };
   level_thresholds: { min_share: number; label: LevelLabel }[];

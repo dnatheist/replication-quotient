@@ -51,37 +51,45 @@ describe("round 4 benchmark", () => {
     ]);
   });
 
-  it("recomputes every round 4 RQ from the adjudicated core", () => {
+  it("keeps the earlier round 4 RQ values on the previous frozen calibration", () => {
     const rows = readCsv("data/benchmark/round4_papers.csv");
     expect(rows).toHaveLength(50);
+    expect(rubric.formula.previous_core_mean).toBe(78.5417);
+    expect(rubric.formula.previous_core_sd).toBe(7.9015);
     for (const row of rows) {
       const core = Number(row.adjudicated_core);
       const expected = Number(row.adjudicated_rq);
-      expect(rqFromCore(core, norms, rubric), row.paper).toBe(expected);
+      const previous = Math.round((100 + 15 * ((core - 78.5417) / 7.9015)) * 10) / 10;
+      expect(previous, row.paper).toBe(expected);
     }
   });
 
-  it("recomputes every rq-blind-3 benchmark RQ and keeps M and S frozen", () => {
+  it("recomputes every recentred rq-blind-3 benchmark RQ", () => {
     const rows = readCsv("data/benchmark/rq_blind_3_papers.csv");
-    expect(rows).toHaveLength(100);
-    expect(norms.calibration.core_mean).toBe(78.5417);
-    expect(norms.calibration.core_sd).toBe(7.9015);
-    expect(norms.position.n).toBe(100);
+    expect(rows).toHaveLength(200);
+    expect(norms.calibration.core_mean).toBe(rubric.formula.core_mean);
+    expect(norms.calibration.core_sd).toBe(rubric.formula.core_sd);
+    expect(norms.calibration.n).toBe(200);
+    expect(norms.position.n).toBe(200);
     expect(norms.rubric_version).toBe("rq-blind-3");
+    expect(norms.position.summary.mean).toBe(100);
     for (const row of rows) {
       expect(rqFromCore(Number(row.core), norms, rubric), row.id).toBe(Number(row.rq));
     }
     expect(rows.filter((row) => row.one_reading === "yes")).toHaveLength(25);
-    expect(norms.position.papers).toHaveLength(100);
+    expect(norms.position.papers).toHaveLength(200);
     expect(norms.position.papers.some((paper) => paper.one_reading)).toBe(true);
     expect(norms.position.papers.some((paper) => paper.rq_range > 0)).toBe(true);
   });
 
-  it("recomputes round 2 median RQ values from the same calibration", () => {
+  it("keeps the earlier round 2 median RQ values on the previous frozen calibration", () => {
     const rows = readCsv("data/benchmark/round2_v2_medians.csv");
     expect(rows).toHaveLength(24);
     for (const row of rows) {
-      expect(rqFromCore(Number(row.core_median), norms, rubric), row.id).toBe(Number(row.rq_median));
+      const core = Number(row.core_median);
+      const expected = Number(row.rq_median);
+      const previous = Math.round((100 + 15 * ((core - 78.5417) / 7.9015)) * 10) / 10;
+      expect(previous, row.id).toBe(expected);
     }
   });
 

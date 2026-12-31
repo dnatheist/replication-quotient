@@ -2,7 +2,7 @@
 
 ## rq-blind-3 — 31 December 2026
 
-Current scoring version used by the site. Weights, level thresholds, the formula, frozen M and S, and the openness score are unchanged from rq-blind-2.
+Current scoring version used by the site. Weights, level thresholds, the formula shape, and the openness score are unchanged from rq-blind-2. On 31 December 2026 the calibration was recentred on the 200-paper benchmark: M = 93.59, S = 8.1563. The previous frozen values, M = 78.5417 and S = 7.9015, remain in the rubric file.
 
 - Adds explicit yes / partial / no rules for the checks that raters still split on, including C1a–C1d, C2b, C2c, C3a, C3c, C3d, C4a–C4c, C5a, C6a and C6c.
 - Keeps the existing rules for C1c, C1e, C2a, C2d, C3b, C3e, C5b, C5c, C6b and C6c, with the additions in the rubric file.
@@ -10,7 +10,7 @@ Current scoring version used by the site. Weights, level thresholds, the formula
 - Analysis software is scored under C3b. C2b covers measurement tools and, for a study that only analyses an existing dataset, the data fields used.
 - C3d is not applied to a named simple test, such as a t-test or one-way ANOVA, when the groups are already named under C3a.
 - When three raters score a benchmark paper, disagreement is recorded as a note beside the median RQ. The paper stays in the benchmark. Disagreement does not change the score and does not exclude the paper.
-- The position benchmark now holds 100 papers scored under rq-blind-3: the earlier 74 papers plus 26 open-access papers. M and S stay frozen. A disagreement range is recorded beside the RQ when the readings differ. A paper with only one reading is marked.
+- The position benchmark now holds 200 papers scored under rq-blind-3: the earlier 100 papers plus 50 PeerJ and 50 PLOS ONE papers. M and S are the mean and sample SD of those 200 core scores. A disagreement range is recorded beside the RQ when the readings differ. A paper with only one reading is marked.
 
 ## rq-blind-2 — 17 December 2026
 
