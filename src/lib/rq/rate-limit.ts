@@ -16,10 +16,9 @@ function take(map: Map<string, Bucket>, key: string, max: number, windowMs: numb
   return true;
 }
 
-export function clientKey(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
-  return request.headers.get("x-real-ip") || "unknown";
+export function clientKey(): string {
+  // Forwarding headers can be set by the caller, so they are not used as the visitor identity.
+  return "site";
 }
 
 export function allowScoreRequest(key: string, now = Date.now()): { ok: boolean; retryAfterSec: number } {
