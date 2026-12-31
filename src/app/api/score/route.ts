@@ -28,7 +28,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const limit = allowScoreRequest(clientKey(request));
+  const limit = allowScoreRequest(clientKey());
   if (!limit.ok) {
     return NextResponse.json(
       { error: "Too many score requests from this network. Please wait and try again." },
@@ -36,13 +36,18 @@ export async function POST(request: Request) {
     );
   }
 
-  const length = Number(request.headers.get("content-length") || "0");
-  if (length > MAX_UPLOAD_BYTES + 200_000) {
-    return NextResponse.json({ error: "The upload is larger than 8 MB." }, { status: 413 });
+  const lengthHeader = request.headers.get("content-length");
+  const maxBody = MAX_UPLOAD_BYTES + 200_000;
+  if (lengthHeader) {
+    const length = Number(lengthHeader);
+    if (!Number.isFinite(length) || length > maxBody) {
+      return NextResponse.json({ error: "The upload is larger than 8 MB." }, { status: 413 });
+    }
   }
 
   try {
-    const form = await request.formData();
+    const body = await readBodyLimited(request, maxBody);
+    const form = await new Response(Buffer.from(body), { headers: request.headers }).formData();
     const field = stringField(form.get("field"));
     const doi = stringField(form.get("doi"));
     const pasted = stringField(form.get("text"));
@@ -124,4 +129,28 @@ export async function POST(request: Request) {
 
 function stringField(value: FormDataEntryValue | null): string {
   return typeof value === "string" ? value.trim() : "";
+}
+
+async function readBodyLimited(request: Request, maxBytes: number): Promise<Uint8Array> {
+  if (!request.body) return new Uint8Array();
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel();
+      throw new ExtractError("The upload is larger than 8 MB.", 413);
+    }
+    chunks.push(value);
+  }
+  const body = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return body;
 }
