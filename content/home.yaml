@@ -9,7 +9,7 @@ cards:
   - title: Suggestions, not a verdict
     text: Each missed or partial check maps to a plain-language tip. The aim is a stronger draft, a clearer supplement, and a paper that other scientists can build on.
   - title: Open by design
-    text: Open data, open code and open publishing make replication possible. RQ reports an openness score beside the RQ, and never mixes the two. The site points to repositories, preprint servers and open publishing routes.
+    text: Open data, open code and open publishing make replication possible. RQ reports an openness score beside the RQ. The site points to repositories, preprint servers and open publishing routes.
 benchmark_title: How readily can your work be replicated?
 benchmark_text: The curve is the spread of RQ scores in the current benchmark. The solid line is the mean. The dashed lines mark one standard deviation either side of that mean.
 benchmark_link_before: Score a paper
