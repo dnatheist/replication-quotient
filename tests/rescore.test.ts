@@ -51,19 +51,26 @@ describe("rescore rules", () => {
     expect(backoffMs(2, "12")).toBe(12000);
   });
 
-  it("builds a source log from the supplement inventory", () => {
+  it("lets a check use a supplement only when its converted text is present", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rq-cache-"));
     fs.mkdirSync(path.join(dir, "prefetch"));
+    fs.mkdirSync(path.join(dir, "supplements", "21555"), { recursive: true });
     fs.writeFileSync(
       path.join(dir, "prefetch", "supp_rows.csv"),
-      "paper_id,supplement,peerj_supp_id,caption,text_file,status\n21555,S1,,,peerj-14-21555-s001.txt,prefetched\n21555,S2,,,,not prefetched\n",
+      "paper_id,supplement,peerj_supp_id,caption,text_file,status\n21555,S1,,ARRIVE,peerj-14-21555-s001.pdf,prefetched\n21555,S2,,figure,,not prefetched\n",
     );
+    fs.writeFileSync(
+      path.join(dir, "supplements", "_conversion_log.csv"),
+      "paper_id,file,status\n21555,peerj-14-21555-s001.pdf,converted\n21555,peerj-14-21555-s002.png,not converted (png)\n",
+    );
+    fs.writeFileSync(path.join(dir, "supplements", "21555", "peerj-14-21555-s001.pdf.txt"), "ARRIVE checklist text");
     const items = sourceItems(dir, "21555");
-    expect(items.find((item) => item.source.startsWith("S1"))?.status).toBe("opened");
-    expect(items.find((item) => item.source.startsWith("S2"))?.status).toBe("could not open");
+    expect(items.find((item) => item.source.includes("S1"))?.status).toBe("opened");
+    expect(items.find((item) => item.source.includes("s002.png"))?.status).toBe("could not open");
     const log = renderSourceLog("21555", "## Supplemental Information\n\nS1\n", items);
-    expect(log).toContain("S2 — could not open");
-    expect(log).toContain("No new source was opened.");
+    expect(log).toContain("converted text present");
+    expect(log).toContain("not converted (png)");
+    expect(log).toContain("only when this log says its converted text is present");
   });
 });
 

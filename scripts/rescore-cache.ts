@@ -244,7 +244,73 @@ export function sourceItems(cacheDir: string, paperId: string): SourceItem[] {
     }
   }
 
+  applySupplementTexts(cacheDir, paperId, items, add);
   return items;
+}
+
+function supplementNumber(name: string): string | null {
+  const match = name.match(/(?:^|[^a-z])s0*(\d+)\b/i) ?? name.match(/\bS0*(\d+)\b/);
+  return match ? `S${Number(match[1])}` : null;
+}
+
+function convertedTextPath(cacheDir: string, paperId: string, file: string): string {
+  return path.join(cacheDir, "supplements", paperId, `${file}.txt`);
+}
+
+function usableSupplementText(file: string): string | null {
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return null;
+  const text = fs.readFileSync(file, "utf8");
+  return text.trim() ? text : null;
+}
+
+function applySupplementTexts(
+  cacheDir: string,
+  paperId: string,
+  items: SourceItem[],
+  add: (item: SourceItem) => void,
+): void {
+  const logFile = path.join(cacheDir, "supplements", "_conversion_log.csv");
+  const rows = fs.existsSync(logFile) ? readCsv(logFile).filter((row) => row.paper_id === paperId) : [];
+  for (const row of rows) {
+    const relative = path.join("supplements", paperId, `${row.file}.txt`);
+    const text = row.status === "converted" ? usableSupplementText(path.join(cacheDir, relative)) : null;
+    const number = supplementNumber(row.file);
+    const match = items.find((item) => {
+      if (item.kind !== "supplement") return false;
+      if (item.source.includes(row.file)) return true;
+      return Boolean(number && supplementNumber(item.source) === number);
+    });
+    const status = text ? "opened" : "could not open";
+    const note = text
+      ? `converted text present, ${text.length} characters`
+      : row.status === "converted"
+        ? "conversion was recorded, but the text file is missing"
+        : row.status;
+    if (match) {
+      match.status = status;
+      match.note = note;
+      match.textFile = text ? relative : undefined;
+      if (!match.source.includes(row.file)) match.source = `${match.source} ${row.file}`.trim();
+    } else {
+      add({
+        source: `${number ?? "supplement"} ${row.file}`.trim(),
+        kind: "supplement",
+        status,
+        note,
+        textFile: text ? relative : undefined,
+      });
+    }
+  }
+
+  for (const item of items) {
+    if (item.kind !== "supplement") continue;
+    const text = item.textFile ? usableSupplementText(path.join(cacheDir, item.textFile)) : null;
+    if (item.status === "opened" && !text) {
+      item.status = "could not open";
+      item.note = item.note || "converted supplement text is not in the cache";
+      item.textFile = undefined;
+    }
+  }
 }
 
 export function supplementalChars(text: string): number {
@@ -259,7 +325,7 @@ export function renderSourceLog(paperId: string, text: string, items: SourceItem
     `Paper ${paperId}`,
     "Shared source log built from the cached inventories. No new source was opened.",
     `Supplemental section in the paper file: ${supplementalChars(text)} characters.`,
-    "A supplement marked opened was opened in the earlier scoring. The converted text is in the paper file only where that conversion was stored.",
+    "A check may use a supplement only when this log says its converted text is present. Images, archives, and other files that were not converted stay could not open.",
     "",
   ];
   if (items.length === 0) lines.push("No supplement or cited-method row was recorded for this paper.");
@@ -268,6 +334,17 @@ export function renderSourceLog(paperId: string, text: string, items: SourceItem
     lines.push(`- ${item.kind}: ${item.source} — ${item.status}${note}`);
   }
   return lines.join("\n") + "\n";
+}
+
+export function openedSupplementText(cacheDir: string, items: SourceItem[]): string {
+  const chunks: string[] = [];
+  for (const item of items) {
+    if (item.kind !== "supplement" || item.status !== "opened" || !item.textFile) continue;
+    const text = usableSupplementText(path.join(cacheDir, item.textFile));
+    if (!text) continue;
+    chunks.push(`Supplement text present: ${item.source}\n${text}`);
+  }
+  return chunks.join("\n\n");
 }
 
 export function openedMethodText(cacheDir: string, items: SourceItem[]): string {

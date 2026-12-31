@@ -10,6 +10,7 @@ import {
   loadReferenceAnswers,
   missingBenchmarkTexts,
   openedMethodText,
+  openedSupplementText,
   readCsv,
   sourceItems,
   writeSourceLogs,
@@ -115,7 +116,15 @@ function baseUrl(): string {
   return (process.env.RQ_MODEL_BASE_URL || `${GEMINI_OPENAI_BASE}/`).replace(/\/$/, "");
 }
 
-function buildPrompt(rubric: Rubric, paper: PaperRef, text: string, sourceLog: string, methodText: string, reask: string[]): string {
+function buildPrompt(
+  rubric: Rubric,
+  paper: PaperRef,
+  text: string,
+  sourceLog: string,
+  methodText: string,
+  supplementText: string,
+  reask: string[],
+): string {
   const checks = rubric.criteria
     .flatMap((criterion) => criterion.checks)
     .filter((check) => reask.includes(check.id))
@@ -133,8 +142,8 @@ ${rubric.rules
   .map((rule) => `- ${rule.text}`)
   .join("\n")}
 
-Use only the paper text, the source log, and any cited-method text below. Do not open, fetch, or invent any other source.
-A source marked could not open stays unopened. Score that check partial, not no, unless the paper itself shows the detail is missing.
+Use only the paper text, the source log, any supplement text below, and any cited-method text below. Do not open, fetch, or invent any other source.
+Use a supplement only when the source log says its converted text is present. A source marked could not open stays unopened. Score that check partial, not no, unless the paper itself shows the detail is missing.
 Method links stop at one level.
 
 Answer only these checks: ${reask.join(", ")}.
@@ -164,6 +173,7 @@ Title: ${paper.title}
 
 Paper text:
 ${text}
+${supplementText ? `\nSupplement text present:\n${supplementText}` : ""}
 ${methodText ? `\nCited-method text already opened:\n${methodText}` : ""}`;
 }
 
@@ -300,6 +310,15 @@ async function main() {
     process.exit(2);
   }
   console.log("Earlier readings cover all 74 benchmark papers.");
+  for (const id of ["23", "71"]) {
+    const items = sourceItems(args.cacheDir, id).filter((item) => item.kind === "supplement");
+    const present = items.filter((item) => item.status === "opened" && item.textFile);
+    console.log(`Paper ${id}: ${present.length} of ${items.length} supplements have converted text.`);
+    if (present.length === 0) {
+      console.error(`Paper ${id} has no supplement text.`);
+      process.exit(2);
+    }
+  }
 
   if (args.checkCache) {
     console.log("Cache check finished. No model calls were made.");
@@ -333,6 +352,7 @@ async function main() {
     const items = sourceItems(args.cacheDir, paper.id);
     const sourceLog = fs.readFileSync(path.join(args.cacheDir, "source-logs", `${paper.id}.md`), "utf8");
     const methodText = openedMethodText(args.cacheDir, items);
+    const supplementText = openedSupplementText(args.cacheDir, items);
     const earlier = prior[paper.id] ?? [];
     const carried: Record<string, CheckAnswer> = {};
     const reask = [...reaskBase];
@@ -344,7 +364,7 @@ async function main() {
         else reask.push(check.id);
       }
     }
-    const prompt = buildPrompt(rubric, paper, text, sourceLog, methodText, reask);
+    const prompt = buildPrompt(rubric, paper, text, sourceLog, methodText, supplementText, reask);
     const projected = estimateCost(model, estimateTokens(prompt), 1200, false);
     if (spent + projected > args.maxCost) {
       console.error(`Stopping before paper ${paper.id}: estimated cost would pass USD ${args.maxCost}. Spent about USD ${spent.toFixed(4)}.`);
