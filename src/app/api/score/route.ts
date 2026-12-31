@@ -65,7 +65,7 @@ export async function POST(request: Request) {
         demo: true,
         stored: false,
         message:
-          "No scoring key is configured, so the uploaded text was discarded without being scored or stored. The worked example below shows how a score is reported.",
+          "Live scoring is off, so the uploaded text was discarded without being scored or stored. The worked example below shows how a score is reported.",
         title: DEMO_TITLE,
         field: field || null,
         doi: doi || null,

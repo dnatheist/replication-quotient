@@ -15,8 +15,13 @@ export interface ModelReading {
   notes: string;
 }
 
+export function liveScoringEnabled(): boolean {
+  const flag = process.env.RQ_LIVE_SCORING;
+  return flag === "1" || flag === "true";
+}
+
 export function modelConfigured(): boolean {
-  return Boolean(apiKey());
+  return liveScoringEnabled() && Boolean(apiKey());
 }
 
 function apiKey(): string | undefined {

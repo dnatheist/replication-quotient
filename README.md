@@ -14,7 +14,13 @@ The project is led by Alan Couch, a scientist in Australia (PhD, University of C
 - Treats descriptive taxonomy papers as out of scope.
 - Processes uploads in memory only. Drafts and results are not stored, and paper content is not logged.
 
-If no model API key is configured, the site runs in demo mode and shows a worked example.
+The public site stays in demo mode and shows a worked example unless `RQ_LIVE_SCORING=1` is set together with a model key. Leave live scoring off while the key is on a free tier that may use submitted text to improve the provider's products. The benchmark rescore can use the key without turning live scoring on.
+
+```bash
+npm run rescore -- --pilot --max-cost 10
+```
+
+The rescore reads cached paper text and source logs. It does not download papers or open new sources.
 
 ## Run locally
 
@@ -26,7 +32,7 @@ npm run dev
 
 Open http://localhost:3000.
 
-To enable live scoring, set server-side environment variables. Do not put the key in client code.
+To enable live scoring, set `RQ_LIVE_SCORING=1` and the server-side model variables. Do not put the key in client code. Do not enable live scoring with a free-tier key.
 
 ```bash
 RQ_MODEL_API_KEY=...

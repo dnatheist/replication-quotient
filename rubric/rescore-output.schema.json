@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RQ rescore reading",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["descriptive_or_inferential", "checks", "confidence"],
+  "properties": {
+    "descriptive_or_inferential": { "enum": ["descriptive", "inferential"] },
+    "checks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["answer", "evidence"],
+        "properties": {
+          "answer": { "enum": ["yes", "partial", "no", "na"] },
+          "evidence": { "type": "string" },
+          "evidence_type": { "enum": ["quote", "url", "none"] },
+          "confidence": { "enum": ["high", "medium", "low"] }
+        }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rating", "reason"],
+      "properties": {
+        "rating": { "enum": ["high", "medium", "low"] },
+        "reason": { "type": "string" }
+      }
+    },
+    "notes": { "type": "string" }
+  }
+}

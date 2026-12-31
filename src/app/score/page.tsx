@@ -85,9 +85,8 @@ export default function ScorePage() {
       </p>
       {demo ? (
         <p className="banner warn">
-          <strong>Demo mode.</strong> No model API key is configured yet. You can still run the form: the upload is discarded
-          without being scored, and the site shows a worked example so you can see the report. Live scoring starts when a key is
-          added.
+          <strong>Demo mode.</strong> Live scoring is off. You can still run the form: the upload is discarded
+          without being scored, and the site shows a worked example so you can see the report.
         </p>
       ) : null}
 

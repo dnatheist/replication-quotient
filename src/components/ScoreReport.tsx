@@ -32,7 +32,7 @@ export function ScoreReport({
       {demo ? (
         <p className="banner warn">
           <strong>Demo mode.</strong>{" "}
-          {message || "No scoring key is configured. This is a worked example, not a score of your upload."}
+          {message || "Live scoring is off. This is a worked example, not a score of your upload."}
         </p>
       ) : null}
       <div className="panel score-hero">
