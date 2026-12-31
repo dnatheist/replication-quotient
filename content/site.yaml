@@ -1,0 +1,23 @@
+brand: Replication Quotient
+tagline: "RQ · make methods easier to repeat"
+skip: Skip to content
+nav_label: Primary
+nav:
+  - href: /
+    label: Home
+  - href: /score
+    label: Score a paper
+  - href: /how-it-works
+    label: How RQ works
+  - href: /improve
+    label: Improve replication
+  - href: /open-science
+    label: Open science
+  - href: /integrity
+    label: Research integrity
+  - href: /contribute
+    label: Contribute
+  - href: /about
+    label: About
+footer: Replication Quotient helps authors make papers easier to repeat. Uploaded drafts are scored in memory and not stored. Rubric and documentation are offered under CC BY 4.0; code under MIT.
+metadata_description: Score a paper's methods and results for replicability, and get practical suggestions. Open science, open data and open publishing.

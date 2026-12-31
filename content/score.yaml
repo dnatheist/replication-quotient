@@ -1,0 +1,30 @@
+title: Score a paper
+lede: Upload a PDF, DOCX or TXT, or paste the Materials and Methods and the Results. You can add a field and a DOI. The site returns an RQ, the criterion breakdown, the position against the benchmark, and suggestions.
+privacy: Uploaded drafts and results are never stored. The file or pasted text is processed in memory for this request only. There is no database of submissions, and paper content is not logged.
+demo_banner: "Demo mode. Live scoring is off. You can still run the form: the upload is discarded without being scored, and the site shows a worked example so you can see the report."
+file_label: Paper file
+file_help: PDF, DOCX or TXT, up to 8 MB.
+text_label: Or paste methods and results
+text_placeholder: Paste the Materials and Methods and the Results.
+field_label: Field or discipline (optional)
+field_help: Norms are set across fields. A field choice adds that field's benchmark position when one exists.
+field_any: Not specified — compare with all fields
+fields:
+  - value: freshwater biology
+    label: Freshwater biology
+  - value: ecosystem science
+    label: Ecosystem science
+  - value: environmental science
+    label: Environmental science
+  - value: other
+    label: Other field
+doi_label: DOI (optional)
+doi_placeholder: 10.7717/peerj.1234
+submit: Get RQ score
+submit_busy: Scoring…
+example_button: Show worked example
+example_summary: Worked example text
+service_error: The score service could not be reached.
+score_error: The paper could not be scored.
+score_error_unstored: The paper could not be scored. Nothing was stored.
+example_message: Worked example from the scoring engine. It is not a score of an uploaded paper.

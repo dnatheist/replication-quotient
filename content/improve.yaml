@@ -1,0 +1,44 @@
+title: Improve replication
+lede: Small reporting choices make a paper easier to repeat. Use the checklist that fits the study, share the data and code, and write the methods so a reader does not have to guess.
+checklists_title: Reporting checklists
+checklists_text: A checklist will not replace a clear Methods section, but it catches the items readers look for. Start with the EQUATOR Network, then use the guideline for the study type.
+share_title: Share data and code
+share_text: Put the data and analysis code in a repository, and cite the DOI or stable link in the paper. A supplement is useful; a repository is easier for the next person to find and reuse. Say which files reproduce which figures and tables.
+prereg_title: Preregistration and Registered Reports
+prereg_text: "Preregistration records the question, design and analysis before the results are known. A Registered Report goes further: the methods are reviewed before the study is done. Both reduce the temptation to reshape the analysis after seeing the outcome."
+power_title: Power and sample size
+power_text: Say how the sample size was chosen, and count independent units rather than repeated measurements of the same units. If the study is small, report that plainly and keep the claims in proportion. Descriptive studies can still be valuable; they should not borrow the language of significance tests they did not run.
+software_title: Versioned software and environments
+software_text: Name the software and packages. Where it matters, record versions, and keep a lockfile or environment file with the code. A reader who can recreate the computing environment can rerun the analysis.
+protocols_title: Protocols and resource identifiers
+protocols_text: If a method is long, deposit the protocol and summarise it in the paper. RQ follows a cited method only one level, so a short summary in the paper helps every reader, including those who cannot open the source.
+checklist_links:
+  - name: ARRIVE
+    href: https://arriveguidelines.org/
+    note: Reporting guidelines for animal research.
+  - name: CONSORT
+    href: https://www.consort-spirit.org/
+    note: Reporting guidelines for randomised trials.
+  - name: PRISMA
+    href: https://www.prisma-statement.org/
+    note: Reporting guidelines for systematic reviews.
+  - name: STROBE
+    href: https://www.strobe-statement.org/
+    note: Reporting guidelines for observational studies.
+  - name: EQUATOR Network
+    href: https://www.equator-network.org/
+    note: Library of reporting guidelines.
+protocol_links:
+  - name: protocols.io
+    href: https://www.protocols.io/
+    note: Share step-by-step protocols with versions.
+  - name: RRID
+    href: https://www.rrids.org/
+    note: Research Resource Identifiers for antibodies, organisms, tools and more.
+prereg_links:
+  - name: Registered Reports
+    href: https://www.cos.io/initiatives/registered-reports
+    note: Peer review of the question and methods before the results are known.
+  - name: OSF preregistration
+    href: https://www.cos.io/initiatives/prereg
+    note: Register a study plan before looking at the outcomes.

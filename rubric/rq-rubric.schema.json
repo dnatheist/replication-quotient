@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://replication-quotient.local/rubric/rq-rubric.schema.json",
+  "title": "Replication Quotient rubric",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rubric_version",
+    "title",
+    "question",
+    "formula",
+    "check_points",
+    "level_thresholds",
+    "criteria",
+    "openness",
+    "rules",
+    "study_types",
+    "modules",
+    "suggestions"
+  ],
+  "properties": {
+    "rubric_version": { "type": "string", "minLength": 1 },
+    "title": { "type": "string" },
+    "question": { "type": "string" },
+    "updated": { "type": "string" },
+    "formula": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "mean", "sd", "expression", "rounding", "core_mean", "core_sd", "calibrated", "calibration_n", "previous_core_mean", "previous_core_sd", "previous_note"],
+      "properties": {
+        "name": { "const": "iq-style" },
+        "mean": { "type": "number" },
+        "sd": { "type": "number" },
+        "expression": { "type": "string" },
+        "rounding": { "type": "integer", "minimum": 0 },
+        "core_mean": { "type": "number" },
+        "core_sd": { "type": "number" },
+        "calibrated": { "type": "string" },
+        "calibration_n": { "type": "integer", "minimum": 1 },
+        "previous_core_mean": { "type": "number" },
+        "previous_core_sd": { "type": "number" },
+        "previous_note": { "type": "string" }
+      }
+    },
+    "check_points": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["yes", "partial", "no"],
+      "properties": {
+        "yes": { "type": "number" },
+        "partial": { "type": "number" },
+        "no": { "type": "number" }
+      }
+    },
+    "level_thresholds": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["min_share", "label"],
+        "properties": {
+          "min_share": { "type": "number" },
+          "label": { "type": "string" }
+        }
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "key", "name", "max", "levels", "anchors", "checks"],
+        "properties": {
+          "id": { "type": "string" },
+          "key": { "type": "string" },
+          "name": { "type": "string" },
+          "max": { "type": "integer" },
+          "levels": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["zero", "third", "two_thirds", "full"],
+            "properties": {
+              "zero": { "type": "integer" },
+              "third": { "type": "integer" },
+              "two_thirds": { "type": "integer" },
+              "full": { "type": "integer" }
+            }
+          },
+          "anchors": { "type": "string" },
+          "checks": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "prompt"],
+              "properties": {
+                "id": { "type": "string" },
+                "prompt": { "type": "string" },
+                "na_allowed": { "type": "boolean" },
+                "na_when": { "type": "string" },
+                "detail_check": { "type": "boolean" },
+                "rules": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "openness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max", "note", "data", "code", "open_access"],
+      "properties": {
+        "max": { "type": "integer" },
+        "note": { "type": "string" },
+        "data": { "$ref": "#/$defs/opennessItem" },
+        "code": { "$ref": "#/$defs/opennessItem" },
+        "open_access": { "$ref": "#/$defs/opennessItem" }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text"],
+        "properties": {
+          "id": { "type": "string" },
+          "text": { "type": "string" }
+        }
+      }
+    },
+    "study_types": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "modules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "items"],
+        "properties": {
+          "label": { "type": "string" },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "prompt"],
+              "properties": {
+                "id": { "type": "string" },
+                "prompt": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "suggestions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["partial", "no"],
+        "properties": {
+          "partial": { "type": "string" },
+          "no": { "type": "string" }
+        }
+      }
+    },
+    "out_of_scope": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "opennessItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "choices"],
+      "properties": {
+        "label": { "type": "string" },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["points", "label"],
+            "properties": {
+              "points": { "type": "integer" },
+              "label": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

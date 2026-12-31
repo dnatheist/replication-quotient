@@ -1,0 +1,12 @@
+The rubric, benchmark notes and documentation in this repository, including
+rubric/, data/ and the explanatory text of the website, are licensed under the
+Creative Commons Attribution 4.0 International License.
+
+You may share and adapt the material for any purpose, including commercially,
+provided you give appropriate credit to Alan Couch, link to the licence, and
+indicate if changes were made.
+
+Licence text: https://creativecommons.org/licenses/by/4.0/
+
+This is a suggestion for the first public release. The copyright holder may
+choose a different licence before publication.

@@ -1,0 +1,20 @@
+title: Research integrity
+lede: RQ is about making honest work easier to repeat. It is not a fraud detector. This is the only page on the site that discusses misconduct.
+intro: Most papers are written in good faith and still leave a reader unsure how to repeat a step. Clear methods help those authors. Separately, the research community has places to report concerns, read retractions, and discuss papers after publication.
+note: An integrity flag may sit beside an RQ, always linked to its source. It never changes the RQ. A documentation score and an integrity note answer different questions.
+links:
+  - name: COPE
+    href: https://publicationethics.org/
+    note: Guidance on publication ethics.
+  - name: Retraction Watch
+    href: https://retractionwatch.com/
+    note: News and tracking of retractions.
+  - name: Retraction Watch database
+    href: https://retractiondatabase.org/
+    note: Searchable database of retracted papers.
+  - name: PubPeer
+    href: https://pubpeer.com/
+    note: Post-publication comments on papers.
+  - name: Problematic Paper Screener
+    href: https://www.irit.fr/~Guillaume.Cabanac/problematic-paper-screener
+    note: Screen for papers with known textual problems.

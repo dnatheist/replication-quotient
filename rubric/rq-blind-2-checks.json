@@ -1,0 +1,143 @@
+{
+  "rubric_version": "rq-blind-2",
+  "checks": [
+    {
+      "id": "C1a",
+      "prompt": "Study design stated (experiment, survey, monitoring, modelling and so on), with treatments or comparisons named.",
+      "rules": "",
+      "na_when": ""
+    },
+    {
+      "id": "C1b",
+      "prompt": "Sites, plots or experimental units identified (location or description). Partial if some sites are described and others are not, or only a region is named.",
+      "rules": "",
+      "na_when": ""
+    },
+    {
+      "id": "C1c",
+      "prompt": "Dates or period of data collection stated. Yes if the year and month or season are given; partial if only the year is given; no if no time is given.",
+      "rules": "",
+      "na_when": "Laboratory or simulation studies where calendar dates do not affect the procedure."
+    },
+    {
+      "id": "C1d",
+      "prompt": "Replication stated (number of replicates or samples per group or site).",
+      "rules": "",
+      "na_when": ""
+    },
+    {
+      "id": "C1e",
+      "prompt": "Unit of analysis clear (what counts as one independent observation).",
+      "rules": "yes: the paper makes clear which units are independent and how many there are, and the analysis treats those units as the replicates. partial: the units are identifiable, but it is unclear whether repeated measures, subsamples or nested samples were treated as independent, or the paper uses subsamples as replicates without saying so. no: the design is pseudoreplicated and the analysis treats non-independent observations as independent replicates. If the paper acknowledges the pseudoreplication or treats the shared unit correctly, score partial rather than no.\n",
+      "na_when": ""
+    },
+    {
+      "id": "C2a",
+      "prompt": "Materials, organisms, samples or input data sources identified. Yes if each main material or data source is named with its source or provider; partial if named without source, or some missing; no if not identified.",
+      "rules": "",
+      "na_when": ""
+    },
+    {
+      "id": "C2b",
+      "prompt": "Equipment, instruments or software used for measurement named, with key settings. Yes if named and key settings given; partial if named but key settings missing for some measurements; no if not named.",
+      "rules": "",
+      "na_when": ""
+    },
+    {
+      "id": "C2c",
+      "prompt": "Key procedural steps described in order, with quantities, durations or conditions.",
+      "rules": "",
+      "na_when": ""
+    },
+    {
+      "id": "C2d",
+      "prompt": "Procedures cited to other sources are summarised enough in the paper or supplements to follow, applying the one-link rule.",
+      "rules": "Yes if every cited procedure is summarised or fully specified in a reachable source; partial if some cited procedures have no summary; no if key procedures are only cited with no summary anywhere reachable. Irreplaceable data: judge the description, not whether the data could be collected again.",
+      "na_when": ""
+    },
+    {
+      "id": "C3a",
+      "prompt": "Statistical tests, models or analytical methods named.",
+      "rules": "",
+      "na_when": ""
+    },
+    {
+      "id": "C3b",
+      "prompt": "Software and packages named. Missing versions alone do not lower this below yes.",
+      "rules": "",
+      "na_when": "No software is needed for the analysis."
+    },
+    {
+      "id": "C3c",
+      "prompt": "Transformations, standardisations or filtering of data stated.",
+      "rules": "",
+      "na_when": "No transformation, standardisation or filtering is needed or used."
+    },
+    {
+      "id": "C3d",
+      "prompt": "Model structure stated (response, predictors, random effects, distance measure, or equivalent).",
+      "rules": "",
+      "na_when": "No model is fitted (for example only simple descriptive summaries)."
+    },
+    {
+      "id": "C3e",
+      "prompt": "Every analysis used in the Results is described in the Methods.",
+      "rules": "Count the distinct analyses reported in the Results. yes: every one is named in the Methods or supplements. partial: at least one, but fewer than half, of the reported analyses is not described in the Methods or supplements. no: half or more of the reported analyses are not described, or the Methods describe no analysis at all. An analysis described in a supplement counts as described.\n",
+      "na_when": "The Results report no analyses."
+    },
+    {
+      "id": "C4a",
+      "prompt": "Each reported result can be tied to a method described in the paper or supplements.",
+      "rules": "",
+      "na_when": ""
+    },
+    {
+      "id": "C4b",
+      "prompt": "Sample sizes are given with the results (in text, tables or figures, including supplements). Yes if n is given for all or nearly all reported results; partial if n is given for some results but missing for others; no if n is not given for the results.",
+      "rules": "",
+      "na_when": ""
+    },
+    {
+      "id": "C4c",
+      "prompt": "Statistics are reported for the claims made (test statistics, p-values, intervals, fit measures or equivalent). For descriptive studies, the descriptive statistics shown are defined (for example mean \u00b1 SD or SE stated).",
+      "rules": "",
+      "na_when": ""
+    },
+    {
+      "id": "C5a",
+      "prompt": "Methods are self-contained in the paper or supplements, or each cited method is summarised in the paper.",
+      "rules": "",
+      "na_when": ""
+    },
+    {
+      "id": "C5b",
+      "prompt": "No cited method needs a second hop.",
+      "rules": "yes: the paper cites no outside method, or every cited method source that was opened is self-contained, or the paper summarises the cited method well enough that the source is not needed. partial: a cited method source was not opened, and the paper gives no usable summary. no: a cited method source that was opened sends the reader on to a further source for the method, or the link is broken.\n",
+      "na_when": ""
+    },
+    {
+      "id": "C5c",
+      "prompt": "Cited method sources are accessible and checked, or the in-paper summary makes checking unnecessary.",
+      "rules": "yes: the methods are fully in the paper or supplements, or every cited method that matters is summarised in the paper, or the cited source was opened and it gives the method. partial: a cited method that matters is not summarised, and the source was not or could not be opened. Also partial if the source is paywalled. no: a cited method link is broken, or the cited source does not contain the method. Do not answer no only because a source was not opened. Not opening a source gives at most partial. A repository link is not a method link.\n",
+      "na_when": ""
+    },
+    {
+      "id": "C6a",
+      "prompt": "Number of independent observations behind the key claims is stated. Count independent units, not subsamples.",
+      "rules": "",
+      "na_when": "Purely descriptive modelling or simulation with no observations."
+    },
+    {
+      "id": "C6b",
+      "prompt": "n is adequate for the significance claims made, or the study is descriptive only (exempt).",
+      "rules": "yes: the study is descriptive (exempt), or each key significance claim rests on at least 5 independent units per group being compared, or at least 10 independent units for a correlation or regression, and there is no pseudoreplication. partial: a key claim rests on 3 or 4 independent units per group (or 5 to 9 for a correlation or regression), or the design is pseudoreplicated but the authors acknowledge it or interpret results cautiously. no: a key significance claim rests on fewer than 3 independent units per group, or on pseudoreplication, with no acknowledgement. Do not mark na. A descriptive study gets yes.\n",
+      "na_when": ""
+    },
+    {
+      "id": "C6c",
+      "prompt": "Uncertainty is reported (SD, SE, CI, range or equivalent), or limits of small n are acknowledged. Yes if reported for the key results; partial if reported for some key results only; no if not reported.",
+      "rules": "",
+      "na_when": ""
+    }
+  ]
+}

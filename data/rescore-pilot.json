@@ -1,0 +1,220 @@
+{
+  "rubric": "rq-blind-3",
+  "model": "gemini-3.8-flash",
+  "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+  "tier": "paid",
+  "max_cost_usd": 10,
+  "pricing_note": "Google list price for gemini-3.8-flash on 31 December 2026 is USD 0.75 / 1M input tokens and USD 3.75 / 1M output tokens. Those rates double on 1 January 2027. The rescore script still records the January rates, so its paid-equivalent figure is twice the 31 December list cost.",
+  "elapsed_seconds": 141.6,
+  "calls": 11,
+  "input_tokens": 1341978,
+  "output_tokens": 22011,
+  "actual_cost_usd_31_dec_2026": 1.089,
+  "script_paid_equivalent_usd_jan_2027_rates": 2.1781,
+  "failures": [],
+  "papers": [
+    {
+      "id": "23",
+      "title": "A metagenomic insight into freshwater methane-utilizing communities and evidence for cooperation between the Methylococcaceae and the Methylophilaceae",
+      "old_rq": 95.2,
+      "old_rq_range": 0.0,
+      "old_rq_range_note": "Round 4 adjudicated RQ. Round 3 rater range was 22.8.",
+      "new_rq": 104.7,
+      "new_rq_range": 0.0,
+      "reading_rqs": [104.7],
+      "old_core": 76,
+      "new_core": 81,
+      "readings": 1,
+      "seconds": 10.6,
+      "input_tokens": 41833,
+      "output_tokens": 1866,
+      "actual_cost_usd": 0.0384,
+      "check_changes": [
+        {
+          "check": "C4c",
+          "from": "partial",
+          "to": "yes",
+          "why": "The rescore treated the sequencing, assembly and diversity statistics in Table 1 as defined descriptive statistics for the claims. That lifted C4 from two-thirds to full."
+        }
+      ]
+    },
+    {
+      "id": "115",
+      "title": "Comparative transcriptomics in three Methylophilaceae species uncover different strategies for environmental adaptation",
+      "old_rq": 85.7,
+      "old_rq_range": 0.0,
+      "old_rq_range_note": "Round 4 adjudicated RQ. Round 3 rater range was 32.3.",
+      "new_rq": 81.9,
+      "new_rq_range": 22.8,
+      "reading_rqs": [104.7, 81.9, 95.2],
+      "old_core": 71,
+      "new_core": 69,
+      "readings": 3,
+      "seconds": 43.4,
+      "input_tokens": 1111983,
+      "output_tokens": 5510,
+      "actual_cost_usd": 0.8546,
+      "check_changes": [
+        {
+          "check": "C1b",
+          "from": "partial",
+          "to": "yes",
+          "why": "The model treated the Lake Washington sediment-core incubations and laboratory culture settings as identified experimental units."
+        },
+        {
+          "check": "C1c",
+          "from": "na",
+          "to": "no",
+          "why": "Sediment cores were collected for the in situ incubations, but the paper gives no year, month or season for that collection. Calendar dates can matter for a field sample, so the model did not keep na."
+        },
+        {
+          "check": "C3b",
+          "from": "partial",
+          "to": "yes",
+          "why": "BWA, Illumina HiSeq 2000 and the named analysis steps were treated as sufficient software identification. Missing versions alone stay yes under rq-blind-3."
+        },
+        {
+          "check": "C3d",
+          "from": "partial",
+          "to": "no",
+          "why": "The majority reading did not recover a stated model structure for the fold-change and statistical comparisons; it pointed at supplement tables rather than a response, predictors or equivalent."
+        },
+        {
+          "check": "C4a",
+          "from": "partial",
+          "to": "yes",
+          "why": "The model tied the reported RPKM and genomic-island results to the alignment, quantification and averaging steps in the Methods."
+        },
+        {
+          "check": "C6c",
+          "from": "partial",
+          "to": "no",
+          "why": "Key expression plots report means across two replicates and do not give SD, SE, CI or a small-n caveat for those key results."
+        }
+      ],
+      "score_note": "C1 fell from full to two-thirds because C1c moved from na to no. C4 rose from two-thirds to full. Net core change was 71 to 69. The three readings disagreed: RQ 104.7, 81.9 and 95.2."
+    },
+    {
+      "id": "188",
+      "title": "Transformative optimisation of agricultural land use to meet future food demands",
+      "old_rq": 95.2,
+      "old_rq_range": 0.0,
+      "old_rq_range_note": "Round 4 adjudicated RQ. Round 3 rater range was 13.3.",
+      "new_rq": 127.4,
+      "new_rq_range": 0.0,
+      "reading_rqs": [127.4],
+      "old_core": 76,
+      "new_core": 93,
+      "readings": 1,
+      "seconds": 13.1,
+      "input_tokens": 57941,
+      "output_tokens": 2140,
+      "actual_cost_usd": 0.0515,
+      "check_changes": [
+        {
+          "check": "C1c",
+          "from": "partial",
+          "to": "yes",
+          "why": "The input dataset is identified as the year 2000 harvested-area and yield layer. The model treated that year as enough for this simulation, though the rubric yes rule asks for year and month or season."
+        },
+        {
+          "check": "C2b",
+          "from": "no",
+          "to": "yes",
+          "why": "rq-blind-3 scores a study that only analyses an existing dataset as yes on C2b when the data fields used are named. The paper names harvested area and yield by crop and grid cell."
+        },
+        {
+          "check": "C3d",
+          "from": "yes",
+          "to": "na",
+          "why": "The model treated the optimisation as descriptive summaries rather than a fitted multivariable model. C3 stayed at two-thirds because C3b remained no: the paper names no analysis software."
+        },
+        {
+          "check": "C4c",
+          "from": "partial",
+          "to": "yes",
+          "why": "Polygon counts and mean area with standard error were treated as defined descriptive statistics."
+        },
+        {
+          "check": "C6a",
+          "from": "na",
+          "to": "yes",
+          "why": "The model counted the mapped polygons and countries as the independent units behind the key claims, so C6a was applied rather than left na."
+        },
+        {
+          "check": "C6c",
+          "from": "partial",
+          "to": "yes",
+          "why": "The paper defines the polygon-area ± values as standard error."
+        }
+      ]
+    },
+    {
+      "id": "71",
+      "title": "Predicting and mapping soil available water capacity in Korea",
+      "old_rq": 108.5,
+      "old_rq_range": 9.5,
+      "old_rq_range_note": "Round 4 kept the round 3 median. Paper 71 was not flagged, so adjudicated check answers were not stored.",
+      "new_rq": 127.4,
+      "new_rq_range": 0.0,
+      "reading_rqs": [127.4, 127.4, 127.4],
+      "old_core": 83,
+      "new_core": 93,
+      "readings": 3,
+      "seconds": 38.6,
+      "input_tokens": 63747,
+      "output_tokens": 6085,
+      "actual_cost_usd": 0.0706,
+      "reference_for_check_changes": "majority of the three raters_v3 readings",
+      "check_changes": [
+        {
+          "check": "C1c",
+          "from": "partial",
+          "to": "yes",
+          "why": "The model accepted the 1970s compilation plus the 2009 and 2011 validation collections as dated sampling. C1 was already full on the majority share, so this check change did not by itself raise the published core."
+        },
+        {
+          "check": "C6c",
+          "from": "partial",
+          "to": "yes",
+          "why": "Tables 2 and 4 report means and standard deviations for the predicted water-content and PAWC results. That lifted C6 from two-thirds to full."
+        }
+      ]
+    },
+    {
+      "id": "21555",
+      "title": "Tompkins et al. Xiphophorus warming",
+      "old_rq": 140.7,
+      "old_rq_range": 18.9,
+      "old_rq_range_note": "Round 2 median RQ from the benchmark file. The three earlier rater RQs were 140.7, 121.8 and 127.4.",
+      "new_rq": 140.7,
+      "new_rq_range": 0.0,
+      "reading_rqs": [140.7, 140.7, 140.7],
+      "old_core": 100,
+      "new_core": 100,
+      "readings": 3,
+      "seconds": 35.9,
+      "input_tokens": 66474,
+      "output_tokens": 6410,
+      "actual_cost_usd": 0.0739,
+      "check_changes": [
+        {
+          "check": "C1c",
+          "from": "no",
+          "to": "na",
+          "why": "The experiment is a laboratory rearing study in environmental chambers. rq-blind-3 allows na when calendar dates do not affect the procedure. The published median RQ stayed 140.7."
+        }
+      ]
+    }
+  ],
+  "projection_74_papers": {
+    "calls_per_paper_from_pilot": 2.2,
+    "seconds_per_call_from_pilot": 12.9,
+    "time_minutes": 35,
+    "cost_usd_31_dec_2026_size_weighted": 7.6,
+    "cost_usd_from_1_jan_2027_size_weighted": 15.1,
+    "cost_usd_31_dec_2026_if_pilot_mean_scaled": 16.12,
+    "cost_usd_from_1_jan_2027_if_pilot_mean_scaled": 32.24,
+    "note": "Time scales cleanly from the pilot. Cost does not: paper 115 used 1.11 million input tokens because of large spreadsheet supplements, and it accounts for most of the pilot spend. A size-weighted estimate using cached paper and supplement lengths is about USD 7.60 at 31 December rates. Scaling the pilot mean gives about USD 16.12. Both sit under a USD 10 cap only if the cheaper size-weighted figure is closer, or if the January rates are not yet in force. The January size-weighted figure is about USD 15, and the scaled pilot mean is about USD 32."
+  }
+}

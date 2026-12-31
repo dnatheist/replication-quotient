@@ -1,0 +1,21 @@
+out_of_scope: Out of scope
+demo_mode: Demo mode.
+demo_fallback: Live scoring is off. This is a worked example, not a score of your upload.
+core_label: Core
+benchmark_note: After recentring, an RQ near 100 is close to the middle of the current benchmark.
+openness_separate: Openness is separate
+low_n_title: Low-n check
+exempt: Exempt
+low_n_help: The check counts independent units, not repeated measurements. Descriptive studies that make no significance claims are not marked down for low n.
+criteria_title: Criteria
+check_headers: [Check, Answer, Evidence]
+level_full: Full marks
+level_two_thirds: About two thirds
+level_third: About a third
+level_zero: No marks
+openness_title: Openness, reported separately
+openness_never: Openness never changes the RQ.
+suggestions_title: Suggestions, most useful first
+no_suggestions: No missed or partial checks. Keep the same standard if you add analyses or supplements.
+links_title: Links considered
+notes_title: Notes

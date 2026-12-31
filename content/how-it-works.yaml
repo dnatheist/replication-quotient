@@ -1,0 +1,36 @@
+title: How RQ works
+rubric_line: "Rubric version {version}, updated {updated}. The live rubric is the file rubric/rq-rubric.v1.yaml. Weights are part of that file and are not changed by the website code."
+checks_title: From checks to RQ
+checks:
+  - Each criterion has a short list of checks. Yes counts 1, partial counts 0.5, and no counts 0. Checks marked na are left out of the share.
+  - "The share of check points chooses one of four levels: full marks at 0.85 or more, about two thirds from 0.60, about a third from 0.30, otherwise zero."
+  - The six criterion levels add to a core score out of 100.
+  - "RQ uses an IQ-style scale: {expression}. M and S are the mean and sample standard deviation of the benchmark core scores: M = {mean}, S = {sd}. The result is rounded to {rounding} decimal place."
+  - Openness is scored out of 13 and reported beside RQ. It is never added to the core or to RQ.
+criteria_title: Criteria and weights
+criterion_headers: [Criterion, Max, "0", About a third, About two thirds, Full]
+openness_title: Openness, out of 13
+openness_items:
+  - "Data: 6 repository, 5 supplements plus a database, 4 supplements, 3 raw sequences or partial data, 0 none."
+  - "Code: 4 published, 2 partly shared, 0 none."
+  - "Open access: 3 open, 0 paywalled."
+rules_title: Rules that stay fixed
+norms_title: How the norms were derived
+norms_summary: "The position benchmark currently holds {n} papers. Pooled RQ mean {mean}, median {median}, range {min} to {max}. The main position uses that pooled set. A later calibration should score a larger reference set and then leave M and S fixed so scores stay comparable."
+field_headers: [Field, Papers, Mean RQ, Median RQ, Min, Max]
+papers_title: Benchmark papers
+papers_intro: Each row is the benchmark RQ. The range is shown when the readings disagree. A paper scored from only one reading is marked.
+paper_headers: [Paper, Title, Field, RQ, Range, Readings]
+one_reading: One reading
+readings_suffix: readings
+limitations_title: Limitations
+limitations:
+  - RQ scores documentation. A high RQ does not mean the finding is true, and a low RQ does not mean it is wrong.
+  - The public site uses one automated reading. The benchmark scores use one reading, or three readings when the first reading was uncertain or close to a level boundary. The RQ range is the highest reading RQ minus the lowest. A range is shown beside the score when there is one. A paper with only one reading is marked. Disagreement does not change the score and does not exclude the paper.
+  - Cited methods are followed at most one level. Many cited sources are paywalled; an unopened source is scored partial under the existing rule.
+  - "The calibration set and the position set are the same benchmark after recentring. M and S are the mean and sample standard deviation of those core scores, so the benchmark mean RQ is 100. That is enough for a first benchmark, and still small."
+  - Criterion levels are coarse, so several strong papers can share the same RQ.
+  - Study-type modules are recorded to guide reporting. They do not change the core score or RQ.
+scope_title: Out of scope
+scope_text: Descriptive taxonomy papers are excluded. Their main result is a species description or classification, which this rubric is not designed to score. Reviews, and papers with no methods and results to repeat, are also a poor fit.
+changelog_title: Changelog
