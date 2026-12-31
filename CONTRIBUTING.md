@@ -1,32 +1,25 @@
 # Contributing
 
-Thank you for helping improve Replication Quotient. The project is about clearer methods and easier replication.
+Contributions come in as GitHub pull requests at [dnatheist/replication-quotient](https://github.com/dnatheist/replication-quotient). Alan reviews them. Accepted changes are brought into the main Origin repository and mirrored back to GitHub.
 
-## Before you change scores
+## Licences
 
-The rubric lives in `rubric/rq-rubric.v1.yaml`. Edit that file, then run:
+Code is under the MIT licence. See `LICENSE`.
+
+The rubric, benchmark notes and documentation are under CC BY 4.0. See `LICENSE-CC-BY-4.0.txt`.
+
+## Rubric changes
+
+The rubric lives in `rubric/rq-rubric.v1.yaml`. Propose a change in a GitHub pull request. Edit that file, then run:
 
 ```bash
 npm run rubric:build
 npm test
 ```
 
-The build fails if the file does not match `rubric/rq-rubric.schema.json`, if a core check has no suggestion, or if a criterion weight is not the published value.
+Say whether existing RQ values stay comparable. If they do not, bump `rubric_version` and update `rubric/CHANGELOG.md`.
 
-Benchmark norms are regenerated with:
-
-```bash
-npm run norms:build
-```
-
-A pull request that changes scoring should say whether existing RQ values stay comparable. If they do not, bump `rubric_version` and update `rubric/CHANGELOG.md`.
-
-## Good pull requests
-
-- A tighter decision rule for a check, with an example.
-- A clearer suggestion for authors.
-- A test that locks a published benchmark value.
-- A documentation fix.
+Benchmark norms are regenerated with `npm run norms:build`.
 
 ## What not to change casually
 

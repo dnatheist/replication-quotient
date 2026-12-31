@@ -1,5 +1,5 @@
 title: Contribute
-lede: The scoring code, rubric and benchmark notes are meant to be open. When the repository is published on GitHub, anyone can propose a rubric clarification or a scoring fix with an issue or a pull request.
+lede: The scoring code, rubric and benchmark notes are open. Propose a rubric clarification or a scoring fix as a pull request on the GitHub repository.
 version_title: How the rubric is versioned
 version_text: The human-editable rubric is rubric/rq-rubric.v1.yaml. It holds the criteria, checks, weights, levels, formula and the suggestion text. A JSON schema in rubric/rq-rubric.schema.json checks the file. The site reads a compiled copy, rebuilt with npm run rubric:build. Changing a weight or a check does not require a change to the scoring code.
 version_note: "The current rubric version is rq-blind-3. The changelog is rubric/CHANGELOG.md. A change that alters scores should get a new rubric version, a changelog entry, and a fresh look at the benchmark."
@@ -12,4 +12,6 @@ useful:
   - A test that shows the benchmark RQ values still recompute.
   - A note on a limitation, with evidence from scored papers.
 weights_note: Please do not change the criterion weights in a drive-by edit. Weight review is a separate decision, and the current weights are 20, 20, 20, 15, 10 and 15.
-contact_note: Until the GitHub repository is public, use the contact route on the About page. The repository address will be added here when it is published.
+contact_note: Open a pull request at the GitHub repository.
+repo_url: https://github.com/dnatheist/replication-quotient
+repo_label: dnatheist/replication-quotient
