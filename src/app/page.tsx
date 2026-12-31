@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { RqDistribution } from "@/components/RqDistribution";
 import { loadContent } from "@/lib/content";
+import { displayedScoreCount } from "@/lib/score-store";
+
+export const dynamic = "force-dynamic";
 
 interface HomeContent {
   pill: string;
@@ -24,13 +27,18 @@ interface HomeContent {
   chart_mean: string;
   chart_axis: string;
   chart_caption: string;
+  score_count_label: string;
 }
 
-export default function HomePage() {
+export default async function HomePage() {
   const copy = loadContent<HomeContent>("home");
+  const scoreCount = await displayedScoreCount();
   return (
     <>
       <p className="pill">{copy.pill}</p>
+      <p className="score-count">
+        <strong>{scoreCount}</strong> {copy.score_count_label}
+      </p>
       <h1>{copy.title}</h1>
       <p className="lede">{copy.lede}</p>
       <div className="actions">

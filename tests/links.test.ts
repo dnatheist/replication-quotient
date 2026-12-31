@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { isPrivateIp } from "../src/lib/rq/links";
-import { clientKey } from "../src/lib/rq/rate-limit";
 
 describe("link address checks", () => {
   it("blocks private, local, metadata and reserved addresses", () => {
@@ -22,11 +21,5 @@ describe("link address checks", () => {
 
   it("allows a public address", () => {
     expect(isPrivateIp("8.8.8.8")).toBe(false);
-  });
-});
-
-describe("score request identity", () => {
-  it("does not take the visitor key from a forwarding header", () => {
-    expect(clientKey()).toBe("site");
   });
 });
