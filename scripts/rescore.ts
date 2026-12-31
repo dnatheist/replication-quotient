@@ -213,22 +213,40 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function dailyQuotaExhausted(status: number, detail: string): boolean {
+  return status === 429 && /per day|requests per day|GenerateRequestsPerDay/i.test(detail);
+}
+
 async function fetchWithBackoff(url: string, init: RequestInit): Promise<Response> {
   let lastStatus = 0;
+  let lastDetail = "";
   for (let attempt = 0; attempt < 7; attempt += 1) {
-    const response = await fetch(url, init);
+    let response: Response;
+    try {
+      response = await fetch(url, init);
+    } catch (error) {
+      lastDetail = error instanceof Error ? error.message : String(error);
+      if (attempt === 6) throw new Error(`The scoring model request failed. ${lastDetail}`);
+      const wait = backoffMs(attempt, null);
+      console.log(`Network error (${lastDetail}). Waiting ${Math.round(wait / 1000)}s before retry ${attempt + 1}.`);
+      await sleep(wait);
+      continue;
+    }
     if (response.ok) return response;
     lastStatus = response.status;
+    lastDetail = (await response.text()).slice(0, 800);
+    if (dailyQuotaExhausted(response.status, lastDetail)) {
+      throw new Error(`The scoring model returned HTTP ${response.status}. ${lastDetail}`);
+    }
     const retryable = response.status === 429 || response.status === 500 || response.status === 503;
     if (!retryable || attempt === 6) {
-      const detail = (await response.text()).slice(0, 300);
-      throw new Error(`The scoring model returned HTTP ${response.status}. ${detail}`);
+      throw new Error(`The scoring model returned HTTP ${response.status}. ${lastDetail}`);
     }
     const wait = backoffMs(attempt, response.headers.get("retry-after"));
     console.log(`Rate limit or temporary error HTTP ${response.status}. Waiting ${Math.round(wait / 1000)}s before retry ${attempt + 1}.`);
     await sleep(wait);
   }
-  throw new Error(`The scoring model returned HTTP ${lastStatus}.`);
+  throw new Error(`The scoring model returned HTTP ${lastStatus}. ${lastDetail}`);
 }
 
 async function listModels(key: string): Promise<string[]> {
@@ -344,10 +362,61 @@ async function main() {
   let spent = 0;
   let inputTokens = 0;
   let outputTokens = 0;
-  let calls = 0;
-  const results = [];
+  const results: Array<Record<string, unknown>> = [];
+  const outFile = path.join(args.outDir, args.pilot ? "pilot.json" : "full.json");
+  if (fs.existsSync(outFile)) {
+    const previousRun = JSON.parse(fs.readFileSync(outFile, "utf8")) as {
+      papers?: Array<Record<string, unknown>>;
+      paid_equivalent_usd?: number;
+      input_tokens?: number;
+      output_tokens?: number;
+      calls?: number;
+    };
+    for (const row of previousRun.papers ?? []) {
+      if (typeof row.id === "string" && papers.some((paper) => paper.id === row.id)) results.push(row);
+    }
+    spent = results.reduce((sum, row) => sum + Number(row.paid_equivalent_usd ?? 0), 0);
+    inputTokens = results.reduce((sum, row) => sum + Number(row.input_tokens ?? 0), 0);
+    outputTokens = results.reduce((sum, row) => sum + Number(row.output_tokens ?? 0), 0);
+    if (results.length > 0) {
+      console.log(`Resuming with ${results.length} paper(s) already scored.`);
+    }
+  }
+  const done = new Set(results.map((row) => String(row.id)));
+
+  const writeRun = (elapsedSeconds: number) => {
+    const compared = results.reduce((sum, row) => sum + Number((row.agreement as { compared?: number } | undefined)?.compared ?? 0), 0);
+    const matched = results.reduce((sum, row) => sum + Number((row.agreement as { matched?: number } | undefined)?.matched ?? 0), 0);
+    const savedCalls = results.reduce((sum, row) => sum + Number(row.readings ?? 0), 0);
+    const savedInput = results.reduce((sum, row) => sum + Number(row.input_tokens ?? 0), 0);
+    const savedOutput = results.reduce((sum, row) => sum + Number(row.output_tokens ?? 0), 0);
+    const savedSpent = results.reduce((sum, row) => sum + Number(row.paid_equivalent_usd ?? 0), 0);
+    fs.writeFileSync(
+      outFile,
+      JSON.stringify(
+        {
+          model,
+          base_url: baseUrl(),
+          free_tier: true,
+          elapsed_seconds: elapsedSeconds,
+          calls: savedCalls,
+          input_tokens: savedInput,
+          output_tokens: savedOutput,
+          paid_equivalent_usd: Number(savedSpent.toFixed(4)),
+          agreement: { compared, matched, rate: compared ? Number((matched / compared).toFixed(3)) : null },
+          papers: results,
+        },
+        null,
+        2,
+      ),
+    );
+  };
 
   for (const paper of papers) {
+    if (done.has(paper.id)) {
+      console.log(`Skipping paper ${paper.id}; already scored in ${outFile}.`);
+      continue;
+    }
     const text = fs.readFileSync(path.join(args.cacheDir, "papers", `${paper.id}.md`), "utf8");
     const items = sourceItems(args.cacheDir, paper.id);
     const sourceLog = fs.readFileSync(path.join(args.cacheDir, "source-logs", `${paper.id}.md`), "utf8");
@@ -373,27 +442,37 @@ async function main() {
 
     const readings: Reading[] = [];
     const paperStarted = Date.now();
+    let paperInput = 0;
+    let paperOutput = 0;
+    let paperCost = 0;
     const runOne = async (label: string) => {
       const answer = await callModel(key, model, prompt);
       const cost = estimateCost(model, answer.input, answer.output, false);
       spent += cost;
+      paperCost += cost;
       inputTokens += answer.input;
       outputTokens += answer.output;
-      calls += 1;
+      paperInput += answer.input;
+      paperOutput += answer.output;
       console.log(`${paper.id} ${label}: input ${answer.input}, output ${answer.output}, paid-equivalent USD ${cost.toFixed(4)}, running USD ${spent.toFixed(4)}`);
       readings.push(parseReading(answer.text, reask));
     };
 
-    await runOne("reading 1");
-    const mergedFirst = { ...carried, ...readings[0].checks };
-    const needsMore = lowConfidence(readings[0]) || nearLevelBoundary(rubric, mergedFirst);
-    if (needsMore) {
-      if (spent + projected * 2 > args.maxCost) {
-        console.error(`Stopping before extra readings for ${paper.id}: estimated cost would pass USD ${args.maxCost}.`);
-        break;
+    try {
+      await runOne("reading 1");
+      const mergedFirst = { ...carried, ...readings[0].checks };
+      const needsMore = lowConfidence(readings[0]) || nearLevelBoundary(rubric, mergedFirst);
+      if (needsMore) {
+        if (spent + projected * 2 > args.maxCost) {
+          console.error(`Stopping before extra readings for ${paper.id}: estimated cost would pass USD ${args.maxCost}.`);
+          break;
+        }
+        await runOne("reading 2");
+        await runOne("reading 3");
       }
-      await runOne("reading 2");
-      await runOne("reading 3");
+    } catch (error) {
+      writeRun(Number(((Date.now() - started) / 1000).toFixed(1)));
+      throw error;
     }
 
     const finalChecks: Record<string, CheckAnswer> = { ...carried };
@@ -417,6 +496,22 @@ async function main() {
       rubric,
       norms,
     );
+    const readingScores = readings.map((reading) => {
+      const readingDescriptive = reading.descriptive_or_inferential;
+      return scorePaper(
+        {
+          checks: { ...carried, ...reading.checks },
+          descriptiveOrInferential: readingDescriptive,
+          openness,
+          field: paper.field,
+        },
+        rubric,
+        norms,
+      );
+    });
+    const readingRqs = readingScores.map((readingScore) => readingScore.rq);
+    const rqMin = Math.min(...readingRqs);
+    const rqMax = Math.max(...readingRqs);
     const ref = reference[paper.id];
     const compared = ref ? agreement(finalChecks, ref.answers) : { compared: 0, matched: 0, mismatches: [] };
     results.push({
@@ -424,16 +519,23 @@ async function main() {
       round: paper.round,
       old_rq: paper.oldRq,
       new_rq: score.rq,
+      new_rq_range: Number((rqMax - rqMin).toFixed(1)),
+      reading_rqs: readingRqs,
       old_core: paper.oldCore,
       new_core: score.core,
       readings: readings.length,
       seconds: Number(((Date.now() - paperStarted) / 1000).toFixed(1)),
+      input_tokens: paperInput,
+      output_tokens: paperOutput,
+      paid_equivalent_usd: Number(paperCost.toFixed(4)),
       reference: ref?.basis ?? "none",
       agreement: compared,
       reasked: reask,
       carried: Object.keys(carried),
       answers: Object.fromEntries(Object.entries(finalChecks).map(([id, check]) => [id, check.answer])),
+      evidence: Object.fromEntries(Object.entries(finalChecks).map(([id, check]) => [id, check.evidence])),
     });
+    writeRun(Number(((Date.now() - started) / 1000).toFixed(1)));
     if (spent > args.maxCost) {
       console.error(`Stopping: estimated cost USD ${spent.toFixed(4)} passed USD ${args.maxCost}.`);
       break;
@@ -441,28 +543,9 @@ async function main() {
   }
 
   const elapsed = Number(((Date.now() - started) / 1000).toFixed(1));
-  const compared = results.reduce((sum, row) => sum + row.agreement.compared, 0);
-  const matched = results.reduce((sum, row) => sum + row.agreement.matched, 0);
-  const outFile = path.join(args.outDir, args.pilot ? "pilot.json" : "full.json");
-  fs.writeFileSync(
-    outFile,
-    JSON.stringify(
-      {
-        model,
-        base_url: baseUrl(),
-        free_tier: true,
-        elapsed_seconds: elapsed,
-        calls,
-        input_tokens: inputTokens,
-        output_tokens: outputTokens,
-        paid_equivalent_usd: Number(spent.toFixed(4)),
-        agreement: { compared, matched, rate: compared ? Number((matched / compared).toFixed(3)) : null },
-        papers: results,
-      },
-      null,
-      2,
-    ),
-  );
+  const compared = results.reduce((sum, row) => sum + Number((row.agreement as { compared?: number } | undefined)?.compared ?? 0), 0);
+  const matched = results.reduce((sum, row) => sum + Number((row.agreement as { matched?: number } | undefined)?.matched ?? 0), 0);
+  writeRun(elapsed);
   console.log(`Wrote ${outFile}`);
   console.log(`Agreement ${matched}/${compared}. Time ${elapsed}s. Tokens input ${inputTokens}, output ${outputTokens}.`);
   console.log(`Free-tier billed cost USD 0. Paid-equivalent USD ${spent.toFixed(4)}.`);
