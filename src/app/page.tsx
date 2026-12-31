@@ -36,11 +36,11 @@ export default async function HomePage() {
   return (
     <>
       <p className="pill">{copy.pill}</p>
+      <h1>{copy.title}</h1>
+      <p className="lede">{copy.lede}</p>
       <p className="score-count">
         <strong>{scoreCount}</strong> {copy.score_count_label}
       </p>
-      <h1>{copy.title}</h1>
-      <p className="lede">{copy.lede}</p>
       <div className="actions">
         <Link className="button" href="/score">
           {copy.score_button}
