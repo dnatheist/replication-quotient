@@ -19,5 +19,5 @@ nav:
     label: Contribute
   - href: /about
     label: About
-footer: Replication Quotient helps authors make papers easier to repeat. Uploaded drafts are scored in memory and not stored. When live scoring is on, the text is sent to the scoring model provider for that request. Rubric and documentation are offered under CC BY 4.0; code under MIT.
+footer: Replication Quotient helps authors make papers easier to repeat. Uploaded drafts are scored in memory and not stored. Text is sent to the scoring model provider for that request. Rubric and documentation are offered under CC BY 4.0; code under MIT.
 metadata_description: Score a paper's methods and results for replicability, and get practical suggestions. Open science, open data and open publishing.
