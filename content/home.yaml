@@ -9,7 +9,7 @@ cards:
   - title: Suggestions, not a verdict
     text: Each missed or partial check maps to a plain-language tip. The aim is a stronger draft, a clearer supplement, and a paper that other scientists can build on.
   - title: Open by design
-    text: Open data, open code and open publishing make replication possible. RQ reports an openness score beside the RQ. The site points to repositories, preprint servers and open publishing routes.
+    text: Open data, open code and open publishing make replication possible. RQ reports an openness score beside the RQ. The site includes links to data and code repositories, preprint servers and open publishing routes.
 benchmark_title: How readily can your work be replicated?
 benchmark_text: The curve is the spread of RQ scores in the current benchmark. The solid line is the mean. The dashed lines mark one standard deviation either side of that mean.
 benchmark_link_before: Score a paper
@@ -17,7 +17,7 @@ benchmark_link_middle: to see where a draft sits on this scale. The
 benchmark_table_link: benchmark table
 benchmark_link_after: lists each paper, any RQ range, and papers scored from one reading.
 why_title: Why replicability matters
-why_text: Science moves faster when the next person can see what was done, with which samples, settings and analyses. Clear methods help reviewers, help students, and help the original authors when they return to a study years later. RQ is a checklist with a scale, calibrated on papers that have already been scored, so an author can see where a draft sits and how it might be improved.
+why_text: Science moves faster, with less wastage, when the next person can see what was done, with which samples, settings and analyses. Clear methods help reviewers, help students, and help the original authors when they return to a study years later. RQ is a checklist with a scale, calibrated on papers that have already been scored, so an author can see where a draft sits and how it might be improved.
 norms_text: "Norms are set across fields. A paper is compared with the benchmark as a whole. More well-documented papers are welcome: scores are not forced onto a curve."
 privacy_note: Uploaded drafts and results are processed in memory and are never stored. When live scoring is on, the text is sent to the scoring model provider for that request. There is no database of submissions, and the site does not log paper content.
 chart_title: Distribution of benchmark RQ scores
