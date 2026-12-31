@@ -33,6 +33,7 @@ const GEMINI_OPENAI_BASE = "https://generativelanguage.googleapis.com/v1beta/ope
 
 interface Args {
   pilot: boolean;
+  extra: boolean;
   checkCache: boolean;
   maxCost: number;
   cacheDir: string;
@@ -66,6 +67,7 @@ const PILOT_IDS = ["23", "115", "188", "71", "21555"];
 function parseArgs(argv: string[]): Args {
   const args: Args = {
     pilot: false,
+    extra: false,
     checkCache: false,
     maxCost: 10,
     cacheDir: path.join(root, "data/rescore-cache"),
@@ -74,6 +76,7 @@ function parseArgs(argv: string[]): Args {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--pilot") args.pilot = true;
+    else if (arg === "--extra") args.extra = true;
     else if (arg === "--check-cache") args.checkCache = true;
     else if (arg === "--max-cost") args.maxCost = Number(argv[++i]);
     else if (arg === "--cache") args.cacheDir = path.resolve(argv[++i]);
@@ -106,6 +109,25 @@ function benchmarkPapers(): PaperRef[] {
     oldCore: Number(row.adjudicated_core),
   }));
   return [...round2, ...round4];
+}
+
+function extraPapers(cacheDir: string): PaperRef[] {
+  const file = path.join(cacheDir, "extra26.json");
+  const rows = JSON.parse(fs.readFileSync(file, "utf8")) as Array<{
+    id: string;
+    title: string;
+    journal: string;
+    old_rq: number;
+    old_core: number;
+  }>;
+  return rows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    field: row.journal,
+    round: "round4",
+    oldRq: Number(row.old_rq),
+    oldCore: Number(row.old_core),
+  }));
 }
 
 function apiKey(): string | undefined {
@@ -305,29 +327,38 @@ async function main() {
   };
   const reaskBase = checksToReask(rubric, previous.checks);
   const allPapers = benchmarkPapers();
-  const papers = args.pilot ? allPapers.filter((paper) => PILOT_IDS.includes(paper.id)) : allPapers;
+  const extra = args.extra ? extraPapers(args.cacheDir) : [];
+  const papers = args.extra ? extra : args.pilot ? allPapers.filter((paper) => PILOT_IDS.includes(paper.id)) : allPapers;
   if (args.pilot && papers.length !== PILOT_IDS.length) {
     throw new Error("Pilot paper ids were not all found in the benchmark.");
   }
+  if (args.extra && papers.length !== 26) {
+    throw new Error("The extra open-access set does not contain 26 papers.");
+  }
 
   console.log(`Benchmark papers: ${allPapers.length}. This run: ${papers.length}.`);
-  const missing = missingBenchmarkTexts(args.cacheDir, allPapers.map((paper) => paper.id));
+  const textIds = args.extra ? papers.map((paper) => paper.id) : allPapers.map((paper) => paper.id);
+  const missing = missingBenchmarkTexts(args.cacheDir, textIds);
   if (missing.length > 0) {
     console.error("Cached paper texts are missing. Nothing was downloaded.");
     for (const id of missing) console.error(`- ${id}`);
     process.exit(2);
   }
-  console.log("All 74 benchmark paper texts are in the cache.");
+  console.log(args.extra ? "All 26 extra paper texts are in the cache." : "All 74 benchmark paper texts are in the cache.");
 
-  writeSourceLogs(args.cacheDir, allPapers.map((paper) => paper.id));
+  writeSourceLogs(args.cacheDir, textIds);
   const prior = loadPrior(args.cacheDir);
-  const missingPrior = allPapers.filter((paper) => (prior[paper.id] ?? []).length < 3).map((paper) => paper.id);
-  if (missingPrior.length > 0) {
+  const missingPrior = papers.filter((paper) => (prior[paper.id] ?? []).length < 3).map((paper) => paper.id);
+  if (missingPrior.length > 0 && !args.extra) {
     console.error("Earlier rater readings are missing for:");
     for (const id of missingPrior) console.error(`- ${id}`);
     process.exit(2);
   }
-  console.log("Earlier readings cover all 74 benchmark papers.");
+  if (missingPrior.length > 0 && args.extra) {
+    console.log(`Earlier rater readings are missing for ${missingPrior.length} extra papers. Every check will be asked.`);
+  } else {
+    console.log(args.extra ? "Earlier readings cover the extra papers." : "Earlier readings cover all 74 benchmark papers.");
+  }
   for (const id of ["23", "71"]) {
     const items = sourceItems(args.cacheDir, id).filter((item) => item.kind === "supplement");
     const present = items.filter((item) => item.status === "opened" && item.textFile);
@@ -363,7 +394,12 @@ async function main() {
   let inputTokens = 0;
   let outputTokens = 0;
   const results: Array<Record<string, unknown>> = [];
-  const outFile = path.join(args.outDir, args.pilot ? "pilot.json" : "full.json");
+  const outFile = path.join(args.outDir, args.pilot ? "pilot.json" : args.extra ? "extra.json" : "full.json");
+  const pilotFile = path.join(args.outDir, "pilot.json");
+  if (!args.pilot && !args.extra && !fs.existsSync(outFile) && fs.existsSync(pilotFile)) {
+    fs.copyFileSync(pilotFile, outFile);
+    console.log(`Seeded ${outFile} from the pilot results.`);
+  }
   if (fs.existsSync(outFile)) {
     const previousRun = JSON.parse(fs.readFileSync(outFile, "utf8")) as {
       papers?: Array<Record<string, unknown>>;
@@ -380,6 +416,14 @@ async function main() {
     outputTokens = results.reduce((sum, row) => sum + Number(row.output_tokens ?? 0), 0);
     if (results.length > 0) {
       console.log(`Resuming with ${results.length} paper(s) already scored.`);
+    }
+  }
+  if (args.extra) {
+    const fullFile = path.join(args.outDir, "full.json");
+    if (fs.existsSync(fullFile)) {
+      const fullRun = JSON.parse(fs.readFileSync(fullFile, "utf8")) as { paid_equivalent_usd?: number };
+      spent += Number(fullRun.paid_equivalent_usd ?? 0);
+      console.log(`Overall spend includes the 74-paper run: USD ${spent.toFixed(4)}.`);
     }
   }
   const done = new Set(results.map((row) => String(row.id)));
@@ -461,7 +505,7 @@ async function main() {
     try {
       await runOne("reading 1");
       const mergedFirst = { ...carried, ...readings[0].checks };
-      const needsMore = lowConfidence(readings[0]) || nearLevelBoundary(rubric, mergedFirst);
+      const needsMore = args.extra || lowConfidence(readings[0]) || nearLevelBoundary(rubric, mergedFirst);
       if (needsMore) {
         if (spent + projected * 2 > args.maxCost) {
           console.error(`Stopping before extra readings for ${paper.id}: estimated cost would pass USD ${args.maxCost}.`);
