@@ -5,7 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "next dev",
-    "build": "npm run rubric:build && npm run norms:build && next build",
+    "build": "npm run rubric:build && npm run norms:build && next build && node scripts/migrate.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "npm run rubric:build && npm run norms:build && vitest run",
@@ -15,10 +15,12 @@
     "rescore": "tsx scripts/rescore.ts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "ajv": "^8.21.0",
     "ajv-formats": "^3.0.1",
     "mammoth": "^1.13.1",
     "next": "15.5.9",
+    "pg": "^8.23.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "unpdf": "^3.1.1",
@@ -27,6 +29,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

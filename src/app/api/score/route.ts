@@ -3,11 +3,12 @@ import rubricJson from "@/generated/rubric.json";
 import normsJson from "@/generated/norms.json";
 import { demoScore, DEMO_TEXT, DEMO_TITLE } from "@/lib/rq/demo";
 import { clipText, ExtractError, looksLikeTaxonomy, textFromUpload } from "@/lib/rq/extract";
+import { botProblem, clientIp, plausibilityProblem, turnstileOk, turnstileSiteKey } from "@/lib/rq/guard";
 import { followMethodLinks } from "@/lib/rq/links";
 import { MAX_PASTE_CHARS, MAX_UPLOAD_BYTES } from "@/lib/rq/limits";
 import { buildPrompt, modelConfigured, readPaperWithModel } from "@/lib/rq/model";
-import { allowModelCall, allowScoreRequest, clientKey } from "@/lib/rq/rate-limit";
 import { scorePaper } from "@/lib/rq/score";
+import { checkLiveScoreLimits, countRejection, recordLiveScore } from "@/lib/score-store";
 import type { Norms, Rubric } from "@/lib/rq/types";
 
 export const runtime = "nodejs";
@@ -19,6 +20,8 @@ export async function GET() {
   return NextResponse.json({
     demo: !modelConfigured(),
     rubric_version: rubric.rubric_version,
+    turnstile_site_key: turnstileSiteKey(),
+    form_started_at: new Date().toISOString(),
     example: {
       title: DEMO_TITLE,
       text: DEMO_TEXT,
@@ -28,19 +31,12 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const limit = allowScoreRequest(clientKey());
-  if (!limit.ok) {
-    return NextResponse.json(
-      { error: "Too many score requests from this network. Please wait and try again." },
-      { status: 429, headers: { "retry-after": String(limit.retryAfterSec) } },
-    );
-  }
-
   const lengthHeader = request.headers.get("content-length");
   const maxBody = MAX_UPLOAD_BYTES + 200_000;
   if (lengthHeader) {
     const length = Number(lengthHeader);
     if (!Number.isFinite(length) || length > maxBody) {
+      await countRejection("too_large").catch(() => undefined);
       return NextResponse.json({ error: "The upload is larger than 8 MB." }, { status: 413 });
     }
   }
@@ -52,17 +48,49 @@ export async function POST(request: Request) {
     const doi = stringField(form.get("doi"));
     const pasted = stringField(form.get("text"));
     const file = form.get("file");
+    const ip = clientIp(request);
+
+    const bot = botProblem({
+      honeypot: stringField(form.get("company_website")),
+      startedAt: stringField(form.get("form_started_at")),
+      turnstileToken: stringField(form.get("cf-turnstile-response")),
+      turnstileRequired: Boolean(turnstileSiteKey() && process.env.TURNSTILE_SECRET_KEY?.trim()),
+    });
+    if (bot) {
+      await countRejection(bot);
+      return NextResponse.json({ error: "The score request could not be accepted. Please reload the page and try again." }, { status: 400 });
+    }
+    if (turnstileSiteKey() && process.env.TURNSTILE_SECRET_KEY?.trim()) {
+      const passed = await turnstileOk(stringField(form.get("cf-turnstile-response")), ip);
+      if (!passed) {
+        await countRejection("bot_check");
+        return NextResponse.json({ error: "The bot check did not pass. Please try again." }, { status: 400 });
+      }
+    }
 
     let text = "";
     if (file instanceof File && file.size > 0) {
       text = await textFromUpload(file);
     } else if (pasted) {
       if (pasted.length > MAX_PASTE_CHARS) {
+        await countRejection("too_long");
         return NextResponse.json({ error: "Pasted text is longer than the scoring limit." }, { status: 413 });
       }
       text = clipText(pasted);
     } else {
       return NextResponse.json({ error: "Upload a PDF, DOCX or TXT file, or paste the methods and results." }, { status: 400 });
+    }
+
+    const implausible = plausibilityProblem(text);
+    if (implausible) {
+      await countRejection(implausible);
+      const message =
+        implausible === "too_short"
+          ? "That text is too short to be a methods and results section."
+          : implausible === "too_long"
+            ? "Pasted text is longer than the scoring limit."
+            : "That text does not look like a methods and results section.";
+      return NextResponse.json({ error: message }, { status: 400 });
     }
 
     if (!modelConfigured()) {
@@ -78,11 +106,10 @@ export async function POST(request: Request) {
       });
     }
 
-    if (!allowModelCall()) {
-      return NextResponse.json(
-        { error: "The site has reached its hourly scoring limit. Please try again later." },
-        { status: 429 },
-      );
+    const limits = await checkLiveScoreLimits(ip);
+    if (!limits.ok) {
+      await countRejection(limits.reason);
+      return NextResponse.json({ error: limits.message }, { status: 429 });
     }
 
     const links = await followMethodLinks(text);
@@ -106,6 +133,10 @@ export async function POST(request: Request) {
       norms,
     );
 
+    if (!score.out_of_scope) {
+      await recordLiveScore(score.rq, rubric.rubric_version);
+    }
+
     return NextResponse.json({
       demo: false,
       stored: false,
@@ -118,6 +149,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     if (error instanceof ExtractError) {
+      if (error.status === 413) await countRejection("too_large").catch(() => undefined);
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
     return NextResponse.json(

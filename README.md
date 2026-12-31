@@ -42,6 +42,12 @@ RQ_MODEL_NAME=gpt-4o-mini
 
 Other providers: `groq`, `openrouter`, `anthropic`, or `openai-compatible` with `RQ_MODEL_BASE_URL`. `OPENAI_API_KEY`, `GROQ_API_KEY` and `OPENROUTER_API_KEY` are accepted as fallbacks.
 
+## Live scores
+
+The home page counts replication quotients calculated, starting at the 200 benchmark papers and adding one for each successful live score. Each of those scores also appends the UTC time, the RQ and the rubric version. Uploaded drafts are not stored.
+
+Alan can download that log at `/score-log` with `RQ_SCORE_LOG_TOKEN`. Live scoring also uses `RQ_DAILY_SCORE_CAP` (default 100), `RQ_IP_HOURLY_LIMIT` (default 3) and `RQ_IP_DAILY_LIMIT` (default 10). Optional bot-check keys are `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. Without them, the form uses a honeypot and a timing check.
+
 ## Page copy
 
 Human-readable page text lives in `content/`. Edit the file for a page, then reload the site. The pages read these files directly.

@@ -11,6 +11,8 @@ interface ScoreResponse {
   score?: ScoreResult;
   sources?: { url: string; kind: string; status: string; note?: string }[];
   example?: { title: string; text: string; score: ScoreResult };
+  turnstile_site_key?: string;
+  form_started_at?: string;
 }
 
 export interface ScoreCopy {
@@ -44,6 +46,8 @@ export function ScoreForm({ copy, report }: { copy: ScoreCopy; report: ReportCop
   const [error, setError] = useState("");
   const [result, setResult] = useState<ScoreResponse | null>(null);
   const [exampleText, setExampleText] = useState("");
+  const [startedAt, setStartedAt] = useState("");
+  const [turnstileKey, setTurnstileKey] = useState("");
 
   useEffect(() => {
     fetch("/api/score")
@@ -51,6 +55,8 @@ export function ScoreForm({ copy, report }: { copy: ScoreCopy; report: ReportCop
       .then((body: ScoreResponse) => {
         setDemo(Boolean(body.demo));
         setExampleText(body.example?.text ?? "");
+        setStartedAt(body.form_started_at ?? new Date().toISOString());
+        setTurnstileKey(body.turnstile_site_key ?? "");
       })
       .catch(() => setError(copy.service_error));
   }, [copy.service_error]);
@@ -128,6 +134,13 @@ export function ScoreForm({ copy, report }: { copy: ScoreCopy; report: ReportCop
         <label htmlFor="doi">{copy.doi_label}</label>
         <input id="doi" name="doi" type="text" placeholder={copy.doi_placeholder} />
 
+        <div className="hp" aria-hidden="true">
+          <label htmlFor="company_website">Company website</label>
+          <input id="company_website" name="company_website" type="text" tabIndex={-1} autoComplete="off" />
+        </div>
+        <input type="hidden" name="form_started_at" value={startedAt} />
+        {turnstileKey ? <Turnstile siteKey={turnstileKey} /> : null}
+
         <div className="actions">
           <button className="button" type="submit" disabled={busy}>
             {busy ? copy.submit_busy : copy.submit}
@@ -156,4 +169,17 @@ export function ScoreForm({ copy, report }: { copy: ScoreCopy; report: ReportCop
       ) : null}
     </>
   );
+}
+
+function Turnstile({ siteKey }: { siteKey: string }) {
+  useEffect(() => {
+    const existing = document.querySelector("script[data-rq-turnstile]");
+    if (existing) return;
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+    script.async = true;
+    script.dataset.rqTurnstile = "1";
+    document.body.appendChild(script);
+  }, []);
+  return <div className="cf-turnstile" data-sitekey={siteKey} />;
 }
