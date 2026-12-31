@@ -55,7 +55,7 @@ Do not change the criterion weights unless that review has been decided. The cur
 
 1. Add or replace CSV files in `data/benchmark/`.
 2. Run `npm run norms:build`.
-3. Run `npm test`. The tests recompute every round 4 RQ from the adjudicated core scores.
+3. Run `npm test`. The tests recompute every rq-blind-3 benchmark RQ from the stored core scores.
 
 The RQ calibration is frozen at M = 78.5417 and S = 7.9015, the mean and sample SD of the 24 round 2 core scores. Position norms use the benchmark to date and do not change that calibration.
 

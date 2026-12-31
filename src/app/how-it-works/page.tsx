@@ -101,10 +101,9 @@ export default function HowItWorksPage() {
       <p>{norms.position.source}</p>
       <p>
         The position benchmark currently holds {norms.position.n} papers. Pooled RQ mean {norms.position.summary.mean}, median{" "}
-        {norms.position.summary.median}, range {norms.position.summary.min} to {norms.position.summary.max}. Field comparisons in
-        the benchmark did not find a reliable difference among freshwater biology, ecosystem science and environmental science, so
-        the main position uses the pooled set. A later calibration should score a larger reference set and then leave M and S
-        fixed so scores stay comparable.
+        {norms.position.summary.median}, range {norms.position.summary.min} to {norms.position.summary.max}. The main position
+        uses that pooled set. The field table also lists the 26 open-access papers as their own group. A later calibration should
+        score a larger reference set and then leave M and S fixed so scores stay comparable.
       </p>
       <table>
         <thead>
@@ -131,12 +130,42 @@ export default function HowItWorksPage() {
         </tbody>
       </table>
 
+      <h2 id="benchmark-papers">Benchmark papers</h2>
+      <p>
+        Each row is the rq-blind-3 RQ. The range is shown when the readings disagree. A paper scored from only one reading is
+        marked.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Paper</th>
+            <th>Title</th>
+            <th>Field</th>
+            <th>RQ</th>
+            <th>Range</th>
+            <th>Readings</th>
+          </tr>
+        </thead>
+        <tbody>
+          {norms.position.papers.map((paper) => (
+            <tr key={paper.id}>
+              <td>{paper.id}</td>
+              <td>{paper.title}</td>
+              <td>{paper.field}</td>
+              <td>{paper.rq.toFixed(1)}</td>
+              <td>{paper.rq_range > 0 ? paper.rq_range.toFixed(1) : "—"}</td>
+              <td>{paper.one_reading ? "One reading" : `${paper.readings} readings`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
       <h2>Limitations</h2>
       <ul>
         <li>RQ scores documentation. A high RQ does not mean the finding is true, and a low RQ does not mean it is wrong.</li>
-        <li>The public site uses one automated reading. The benchmark scores use three raters and a median. When the raters disagree, the RQ range is recorded as a note beside the score. The paper stays in the benchmark.</li>
+        <li>The public site uses one automated reading. The benchmark scores are the rq-blind-3 rescore. A paper has one reading, or three readings when the first reading was uncertain or close to a level boundary. The RQ range is the highest reading RQ minus the lowest. A range is shown beside the score when there is one. A paper with only one reading is marked. Disagreement does not change the score and does not exclude the paper.</li>
         <li>Cited methods are followed at most one level. Many cited sources are paywalled; an unopened source is scored partial under the existing rule.</li>
-        <li>The calibration set is 24 papers, and the position set is 74. Those benchmark scores were made under the earlier check rules. They stay in place until the benchmark is scored again under {rubric.rubric_version}. That is enough for a first benchmark, and still small.</li>
+        <li>The calibration set is 24 papers, and the position set is {norms.position.n}. Those benchmark scores were made under {rubric.rubric_version}. M and S stay frozen. That is enough for a first benchmark, and still small.</li>
         <li>Criterion levels are coarse, so several strong papers can share the same RQ.</li>
         <li>Study-type modules are recorded to guide reporting. They do not change the core score or RQ.</li>
       </ul>

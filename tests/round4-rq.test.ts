@@ -9,12 +9,32 @@ import type { Answer, Norms, Rubric } from "../src/lib/rq/types";
 const rubric = rubricJson as Rubric;
 const norms = normsJson as Norms;
 
+function splitCsv(line: string): string[] {
+  const cells: string[] = [];
+  let current = "";
+  let quoted = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const char = line[i];
+    if (char === '"') {
+      if (quoted && line[i + 1] === '"') {
+        current += '"';
+        i += 1;
+      } else quoted = !quoted;
+    } else if (char === "," && !quoted) {
+      cells.push(current);
+      current = "";
+    } else current += char;
+  }
+  cells.push(current);
+  return cells;
+}
+
 function readCsv(file: string): Record<string, string>[] {
   const text = fs.readFileSync(path.join(process.cwd(), file), "utf8").trim();
   const lines = text.split(/\r?\n/);
-  const headers = lines[0].split(",");
+  const headers = splitCsv(lines[0]);
   return lines.slice(1).map((line) => {
-    const cells = line.split(",");
+    const cells = splitCsv(line);
     return Object.fromEntries(headers.map((header, index) => [header, cells[index] ?? ""]));
   });
 }
@@ -39,6 +59,22 @@ describe("round 4 benchmark", () => {
       const expected = Number(row.adjudicated_rq);
       expect(rqFromCore(core, norms, rubric), row.paper).toBe(expected);
     }
+  });
+
+  it("recomputes every rq-blind-3 benchmark RQ and keeps M and S frozen", () => {
+    const rows = readCsv("data/benchmark/rq_blind_3_papers.csv");
+    expect(rows).toHaveLength(100);
+    expect(norms.calibration.core_mean).toBe(78.5417);
+    expect(norms.calibration.core_sd).toBe(7.9015);
+    expect(norms.position.n).toBe(100);
+    expect(norms.rubric_version).toBe("rq-blind-3");
+    for (const row of rows) {
+      expect(rqFromCore(Number(row.core), norms, rubric), row.id).toBe(Number(row.rq));
+    }
+    expect(rows.filter((row) => row.one_reading === "yes")).toHaveLength(25);
+    expect(norms.position.papers).toHaveLength(100);
+    expect(norms.position.papers.some((paper) => paper.one_reading)).toBe(true);
+    expect(norms.position.papers.some((paper) => paper.rq_range > 0)).toBe(true);
   });
 
   it("recomputes round 2 median RQ values from the same calibration", () => {

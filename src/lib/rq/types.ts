@@ -77,7 +77,20 @@ export interface Norms {
     rq_values: number[];
     summary: DistributionSummary;
     by_field: Record<string, DistributionSummary & { rq_values: number[] }>;
+    papers: BenchmarkPaper[];
   };
+}
+
+export interface BenchmarkPaper {
+  id: string;
+  title: string;
+  field: string;
+  source: string;
+  rq: number;
+  core: number;
+  rq_range: number;
+  readings: number;
+  one_reading: boolean;
 }
 
 export interface DistributionSummary {

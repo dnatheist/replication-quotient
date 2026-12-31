@@ -51,7 +51,8 @@ export default function HomePage() {
             standard deviation either side of that mean.
           </p>
           <p>
-            <Link href="/score">Score a paper</Link> to see where a draft sits on this scale.
+            <Link href="/score">Score a paper</Link> to see where a draft sits on this scale. The{" "}
+            <Link href="/how-it-works#benchmark-papers">benchmark table</Link> lists each paper, any RQ range, and papers scored from one reading.
           </p>
         </div>
         <RqDistribution />

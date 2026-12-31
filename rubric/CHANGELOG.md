@@ -10,7 +10,7 @@ Current scoring version used by the site. Weights, level thresholds, the formula
 - Analysis software is scored under C3b. C2b covers measurement tools and, for a study that only analyses an existing dataset, the data fields used.
 - C3d is not applied to a named simple test, such as a t-test or one-way ANOVA, when the groups are already named under C3a.
 - When three raters score a benchmark paper, disagreement is recorded as a note beside the median RQ. The paper stays in the benchmark. Disagreement does not change the score and does not exclude the paper.
-- The 74-paper position benchmark was scored under the earlier check rules. Those scores stay in place until the benchmark is scored again under rq-blind-3. M and S stay frozen.
+- The position benchmark now holds 100 papers scored under rq-blind-3: the earlier 74 papers plus 26 open-access papers. M and S stay frozen. A disagreement range is recorded beside the RQ when the readings differ. A paper with only one reading is marked.
 
 ## rq-blind-2 — 17 December 2026
 

@@ -1,0 +1,101 @@
+id,title,field,source,core,rq,rq_range,readings,one_reading
+21076,Stoner-Osborne et al. Hawaiian zooplankton isotopes,ecosystem science,round2,95,131.2,0,3,no
+21092,Tivin and Bonner extreme flows and fish,freshwater,round2,95,131.2,0,3,no
+21156,Keyler et al. walleye vision,freshwater,round2,100,140.7,0,1,yes
+21193,Guimaraes et al. Simuliidae rearing,freshwater,round2,83,108.5,0,3,no
+21341,Milian-Garcia et al. Peace-Athabasca eDNA,freshwater,round2,100,140.7,0,1,yes
+21390,Pochon et al. TorpeDNA eDNA device,ecosystem science,round2,100,140.7,0,1,yes
+21399,Pananganan et al. Urauchi River eDNA,freshwater,round2,100,140.7,0,1,yes
+21445,Zhou et al. Xin River cyanobacteria,freshwater,round2,83,108.5,20.9,3,no
+21455,Silva et al. Macacoari phytoplankton,freshwater,round2,100,140.7,0,1,yes
+21555,Tompkins et al. Xiphophorus warming,freshwater,round2,100,140.7,0,3,no
+21569,Kong and Liu straw checkerboard stoichiometry,ecosystem science,round2,86,114.2,19,3,no
+21586,Pacheco-Esquivel et al. river dolphins,freshwater,round2,100,140.7,0,1,yes
+21612,Miller et al. NZ eel eDNA assay,freshwater,round2,95,131.2,13.2,3,no
+21622,Bunsy et al. cave bats and invertebrates,ecosystem science,round2,95,131.2,0,3,no
+21704,He et al. forest soil organic carbon,ecosystem science,round2,100,140.7,0,3,no
+21773,Oehlmann et al. cybutryne toxicity,freshwater,round2,95,131.2,0,3,no
+21869,Lisovets et al. Kakhovka landscape classification,ecosystem science,round2,100,140.7,0,1,yes
+21882,Kakazu Daphnia microcosm,freshwater,round2,100,140.7,0,1,yes
+21883,Batista et al. Brazil estuaries benthic indices,ecosystem science,round2,100,140.7,0,1,yes
+21948,Koito et al. Lamellibrachia trophosome microbiome,ecosystem science,round2,88,118,13.2,3,no
+21970,Li et al. Taihu landscape connectivity,ecosystem science,round2,95,131.2,0,3,no
+22006,Wang et al. Tarawa aquaculture microbiome,ecosystem science,round2,74,91.4,0,3,no
+22023,Yang et al. Ningxia ecosystem service value,ecosystem science,round2,90,121.8,22.7,3,no
+22029,Guendulain-Garcia et al. coral pruning,ecosystem science,round2,100,140.7,0,1,yes
+1027,How reproducible are the measurements of leaf fluctuating asymmetry?,environmental science,round4,100,140.7,5.7,3,no
+1077,Integrating structure-from-motion photogrammetry with geospatial software as a novel technique for quantifying 3D ecological characteristics of coral reefs,environmental science,round4,88,118,9.5,3,no
+1136,"The 2014 coral bleaching and freshwater flood events in Kāneʻohe Bay, Hawaiʻi",environmental science,round4,100,140.7,0,1,yes
+115,Comparative transcriptomics in three Methylophilaceae species uncover different strategies for environmental adaptation,environmental science,round4,69,81.9,22.8,3,no
+11630,Distribution of soil nutrients and erodibility factor under different soil types in an erosion region of Southeast China,environmental science,round4,69,81.9,9.5,3,no
+1238,"The influence of finfish aquaculture on benthic fish and crustacean assemblages in Fitzgerald Bay, South Australia",environmental science,round4,95,131.2,0,3,no
+1430,Biofouling of inlet pipes affects water quality in running seawater aquaria and compromises sponge cell proliferation,environmental science,round4,95,131.2,0,3,no
+1458,Large-scale structure of brown rat (Rattus norvegicus) populations in England: effects on rodenticide resistance,environmental science,round4,93,127.4,0,3,no
+15252,Reference evapotranspiration estimate with missing climatic data and multiple linear regression models,environmental science,round4,88,118,9.4,3,no
+16987,Microbiota associated with urban forests,environmental science,round4,57,59.1,9.5,3,no
+17811,Prediction of PM2.5 concentration based on a CNN-LSTM neural network algorithm,environmental science,round4,95,131.2,18.9,3,no
+188,Transformative optimisation of agricultural land use to meet future food demands,environmental science,round4,93,127.4,0,1,yes
+1922,Autumn ichthyoplankton assemblage in the Yangtze Estuary shaped by environmental factors,environmental science,round4,86,114.2,0,1,yes
+19979,Analysis of microbial diversity and functions in sediments and overlying water of the Shiliu River,environmental science,round4,88,118,9.5,3,no
+2002,A low dose of an organophosphate insecticide causes dysbiosis and sex-dependent responses in the intestinal microbiota of the Japanese quail (Coturnix japonica),environmental science,round4,100,140.7,13.3,3,no
+20510,Heavy ion beam-induced variation in salt tolerance among Leymus chinensis genotypes during seed germination,environmental science,round4,95,131.2,0,3,no
+20565,Effect of planting density and harvesting date on yield and quality of Artemisia argyi,environmental science,round4,81,104.7,9.5,3,no
+20643,Land-use shapes the composition and stability of soil water-stable aggregates in a plateau agro-pastoral ecotone,environmental science,round4,93,127.4,9.4,3,no
+2065,Snapshot fecal survey of domestic animals in rural Ghana for Mycobacterium ulcerans,environmental science,round4,86,114.2,0,1,yes
+20804,Glacier boundary extraction and spatiotemporal variation analysis in Geladandong region,environmental science,round4,90,121.8,0,3,no
+20941,Nationwide wastewater sequencing surveillance of SARS-CoV-2 lineages: validation against clinical data across 28 U.S. states,environmental science,round4,100,140.7,0,1,yes
+21127,Characterization and quantification of microplastics in marine sediments of the Colombian Caribbean,environmental science,round4,100,140.7,0,1,yes
+2116,Members of the methanotrophic genus Methylomarinum inhabit inland mud pots,environmental science,round4,93,127.4,0,3,no
+2171,Monitoring coastal pollution associated with the largest oil refinery complex of Venezuela,environmental science,round4,86,114.2,0,1,yes
+2274,Further evidence of Chelonid herpesvirus 5 (ChHV5) latency: high levels of ChHV5 DNA detected in clinically healthy marine turtles,environmental science,round4,86,114.2,0,3,no
+23,A metagenomic insight into freshwater methane-utilizing communities and evidence for cooperation between the Methylococcaceae and the Methylophilaceae,environmental science,round4,81,104.7,0,1,yes
+2544,"The potential for self-seeding by the coral Pocillopora spp. in Moorea, French Polynesia",environmental science,round4,100,140.7,0,1,yes
+2687,Proteogenomic analyses indicate bacterial methylotrophy and archaeal heterotrophy are prevalent below the grass root zone,environmental science,round4,88,118,13.2,3,no
+2711,"Detecting sedimentation impacts to coral reefs resulting from dredging the Port of Miami, Florida USA",environmental science,round4,95,131.2,0,3,no
+2780,Effects of grazing intensity and the use of veterinary medical products on dung beetle biodiversity in the sub-mountainous landscape of Central Italy,environmental science,round4,95,131.2,0,3,no
+3045,An extremely sensitive nested PCR-RFLP mitochondrial marker for detection and identification of salmonids in eDNA from water samples,environmental science,round4,100,140.7,0,1,yes
+3104,Climate-change-induced range shifts of three allergenic ragweeds (Ambrosia L.) in Europe and their potential impact on human health,environmental science,round4,100,140.7,0,1,yes
+3112,"Basal tolerance to heat and cold exposure of the spotted wing drosophila, Drosophila suzukii",environmental science,round4,100,140.7,0,1,yes
+3228,A new molecular diagnostic tool for surveying and monitoring Triops cancriformis populations,environmental science,round4,95,131.2,13.2,3,no
+3442,Gamebird responses to anthropogenic forest fragmentation and degradation in a southern Amazonian landscape,environmental science,round4,93,127.4,13.3,3,no
+3590,Identifying genes and regulatory pathways associated with the scleractinian coral calcification process,environmental science,round4,88,118,13.3,3,no
+3635,Taxonomic and chemical assessment of exceptionally abundant rock mine biofilm,environmental science,round4,100,140.7,0,1,yes
+364,A probabilistic analysis reveals fundamental limitations with the environmental impact quotient and similar systems for rating pesticide risks,environmental science,round4,100,140.7,0,1,yes
+3932,"Influence of current climate, historical climate stability and topography on species richness and endemism in Mesoamerican geophyte plants",environmental science,round4,90,121.8,9.4,3,no
+3937,"Microbial community diversity patterns are related to physical and chemical differences among temperate lakes near Beaver Island, MI",environmental science,round4,95,131.2,0,3,no
+3989,Mechanisms of oat (Avena sativa L.) acclimation to phosphate deficiency,environmental science,round4,83,108.5,0,3,no
+4215,Geo-referencing bird-window collisions for targeted mitigation,environmental science,round4,100,140.7,0,3,no
+4315,Strong genetic differentiation in tropical seagrass Enhalus acoroides (Hydrocharitaceae) at the Indo-Malay Archipelago revealed by microsatellite DNA,environmental science,round4,100,140.7,0,1,yes
+4397,"Status of the undisturbed mangroves at Brunei Bay, East Malaysia: a preliminary assessment based on remote sensing and ground-truth observations",environmental science,round4,90,121.8,9.4,3,no
+454,Measurement uncertainties in quantifying aeolian mass flux: evidence from wind tunnel and field site data,environmental science,round4,93,127.4,0,3,no
+504,Data-driven discovery of the spatial scales of habitat choice by elephants,environmental science,round4,85,112.3,0,3,no
+598,"Multi-decade biomass dynamics in an old-growth hemlock-northern hardwood forest, Michigan, USA",environmental science,round4,78,99,9.5,3,no
+71,Predicting and mapping soil available water capacity in Korea,environmental science,round4,93,127.4,0,3,no
+9125,"Comprehensive assessment of the coupling coordination degree between urbanization and ecological environment in the Siberian and Far East Federal Districts, Russia from 2005 to 2017",environmental science,round4,88,118,0,3,no
+947,Can parasites halt the invader? Mermithid nematodes parasitizing the yellow-legged Asian hornet in France,environmental science,round4,100,140.7,0,3,no
+r5-01,Effect of (2)H and (18)O water isotopes in kinesin-1 gliding assay,open access,extra26,100,140.7,5.7,3,no
+r5-02,Under which conditions can introverts achieve happiness? Mediation and moderation effects of the quality of social relationships and emotion regulation ability on happiness,open access,extra26,100,140.7,0,3,no
+r5-03,Histological variability in the limb bones of the Asiatic wild ass and its significance for life history inferences,open access,extra26,100,140.7,22.7,3,no
+r5-04,An open source device for operant licking in rats,open access,extra26,100,140.7,0,3,no
+r5-05,"Moving to 3D: relationships between coral planar area, surface area and volume",open access,extra26,100,140.7,0,3,no
+r5-06,Mitochondrial unfolded protein response gene CLPP changes mitochondrial dynamics and affects mitochondrial function,open access,extra26,90,121.8,13.3,3,no
+r5-07,Mechanisms of diversity maintenance in dung beetle assemblages in a heterogeneous tropical landscape,open access,extra26,95,131.2,0,3,no
+r5-08,Syncmers are more sensitive than minimizers for selecting conserved k-mers in biological sequences,open access,extra26,95,131.2,9.5,3,no
+r5-09,Exploring the mechanism of cordycepin combined with doxorubicin in treating glioblastoma based on network pharmacology and biological verification,open access,extra26,95,131.2,9.4,3,no
+r5-10,Gypenosides ameliorate high-fat diet-induced nonalcoholic fatty liver disease in mice by regulating lipid metabolism,open access,extra26,86,114.2,13.3,3,no
+r5-11,Expression profile analysis of cotton fiber secondary cell wall thickening stage,open access,extra26,81,104.7,13.3,3,no
+r5-12,Tumor marker elevations in chronic kidney disease: a retrospective study,open access,extra26,93,127.4,13.3,3,no
+r5-13,Predictive model for preoperative deep vein thrombosis in distal femur fractures using inflammatory blood markers: a single-center retrospective cohort study,open access,extra26,100,140.7,0,3,no
+r5-14,A role for ultrasonic vocalisation in social communication and divergence of natural populations of the house mouse (Mus musculus domesticus),open access,extra26,100,140.7,0,3,no
+r5-15,Risk factors of colistin safety according to administration routes: Intravenous and aerosolized colistin,open access,extra26,100,140.7,0,3,no
+r5-16,Effect of technologist and patient attributes on centering for body CT examinations: Influence of cultural and ethnic factors,open access,extra26,100,140.7,0,3,no
+r5-17,Auditory enrichment on facial and physiological responses of Pantaneiro geldings and mares under short-term stress,open access,extra26,90,121.8,9.4,3,no
+r5-18,Tracking urban activity growth globally with big location data,open access,extra26,76,95.2,0,3,no
+r5-19,An atypical mating system in a neotropical manakin,open access,extra26,93,127.4,7.6,3,no
+r5-20,Navigating sex and sex roles: deciphering sex-biased gene expression in a species with sex-role reversal (Syngnathus typhle),open access,extra26,95,131.2,5.7,3,no
+r5-21,Gene expression polymorphism underpins evasion of host immunity in an asexual lineage of the Irish potato famine pathogen,open access,extra26,95,131.2,9.5,3,no
+r5-22,"Nectar-dwelling microbes of common tansy are attractive to its mosquito pollinator, Culex pipiens L.",open access,extra26,95,131.2,9.5,3,no
+r5-23,The dilemma of underestimating freshwater biodiversity: morphological and molecular approaches,open access,extra26,100,140.7,13.3,3,no
+r5-24,Regulation of the unfolded protein response via S-nitrosylation of sensors of endoplasmic reticulum stress,open access,extra26,95,131.2,0,3,no
+r5-25,MicroRNA-130b functions as an oncomiRNA in non-small cell lung cancer by targeting tissue inhibitor of metalloproteinase-2,open access,extra26,88,118,0,3,no
+r5-26,C5L2 modulates BDNF production in human dental pulp stem cells via p38α pathway,open access,extra26,90,121.8,22.7,3,no

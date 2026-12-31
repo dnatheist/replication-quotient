@@ -29,7 +29,7 @@ export default function ContributePage() {
       <ul>
         <li>A clearer yes / partial / no rule for a check that raters still disagree on.</li>
         <li>A suggestion that tells an author exactly what to add.</li>
-        <li>A test that shows the round 4 RQ values still recompute.</li>
+        <li>A test that shows the rq-blind-3 benchmark RQ values still recompute.</li>
         <li>A note on a limitation, with evidence from scored papers.</li>
       </ul>
       <p>

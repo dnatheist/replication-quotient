@@ -89,46 +89,40 @@ if (round(coreMean, 4) !== 78.5417 || round(coreSd, 4) !== 7.9015) {
   process.exit(1);
 }
 
-const round2 = readCsv("data/benchmark/round2_v2_medians.csv").map((row) => ({
+const pooled = readCsv("data/benchmark/rq_blind_3_papers.csv").map((row) => ({
   id: row.id,
+  title: row.title,
   field: row.field,
-  rq: Number(row.rq_median),
-  core: Number(row.core_median),
+  source: row.source,
+  rq: Number(row.rq),
+  core: Number(row.core),
+  rq_range: Number(row.rq_range),
+  readings: Number(row.readings),
+  one_reading: row.one_reading === "yes",
 }));
 
-for (const row of round2) {
+if (pooled.length !== 100) {
+  console.error(`Expected 100 rq-blind-3 benchmark papers, found ${pooled.length}.`);
+  process.exit(1);
+}
+
+for (const row of pooled) {
   const expected = rqFromCore(row.core, 78.5417, 7.9015);
   if (expected !== row.rq) {
-    console.error(`Round 2 RQ mismatch for ${row.id}: ${expected} vs ${row.rq}`);
+    console.error(`rq-blind-3 RQ mismatch for ${row.id}: ${expected} vs ${row.rq}`);
     process.exit(1);
   }
 }
 
-const round4 = readCsv("data/benchmark/round4_papers.csv").map((row) => ({
-  id: row.paper,
-  field: "environmental science",
-  rq: Number(row.adjudicated_rq),
-  core: Number(row.adjudicated_core),
-}));
-
-for (const row of round4) {
-  const expected = rqFromCore(row.core, 78.5417, 7.9015);
-  if (expected !== row.rq) {
-    console.error(`Round 4 RQ mismatch for ${row.id}: ${expected} vs ${row.rq}`);
-    process.exit(1);
-  }
-}
-
-const pooled = [...round2, ...round4];
 const byField = {};
-for (const field of ["freshwater", "ecosystem science", "environmental science"]) {
+for (const field of ["freshwater", "ecosystem science", "environmental science", "open access"]) {
   const values = pooled.filter((row) => row.field === field).map((row) => row.rq);
   byField[field] = { ...summarise(values), rq_values: values };
 }
 
 const norms = {
-  generated_at: "2026-12-29",
-  rubric_version: "rq-blind-2",
+  generated_at: "2026-12-31",
+  rubric_version: "rq-blind-3",
   calibration: {
     source: "Mean and sample SD of the 24 round 2 single-rater core scores. Frozen so later RQ values stay comparable.",
     n: cores.length,
@@ -138,11 +132,12 @@ const norms = {
   },
   position: {
     source:
-      "Round 2 three-rater median RQ for 24 freshwater and ecosystem science papers, plus round 4 adjudicated RQ for 50 environmental science papers.",
+      "RQ under rq-blind-3 for 100 papers: the earlier 74-paper benchmark plus 26 open-access papers. M and S stay frozen at the round 2 calibration.",
     n: pooled.length,
     rq_values: pooled.map((row) => row.rq),
     summary: summarise(pooled.map((row) => row.rq)),
     by_field: byField,
+    papers: pooled,
   },
 };
 
