@@ -216,6 +216,55 @@ table {
   overflow-x: auto;
 }
 
+.table-scroll {
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.table-scroll table {
+  display: table;
+  min-width: 40rem;
+}
+
+@media (max-width: 720px) {
+  .table-scroll {
+    overflow: visible;
+  }
+
+  .table-scroll table,
+  .table-scroll tbody,
+  .table-scroll tr,
+  .table-scroll td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .table-scroll thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .table-scroll tr {
+    border-bottom: 1px solid var(--line);
+    padding: 0.7rem 0;
+  }
+
+  .table-scroll td {
+    border-bottom: 0;
+    padding: 0.2rem 0;
+  }
+
+  .table-scroll td::before {
+    content: attr(data-label);
+    display: block;
+    font-weight: 700;
+  }
+}
+
 th, td {
   border-bottom: 1px solid var(--line);
   text-align: left;

@@ -4,6 +4,11 @@ interface AboutContent {
   title: string;
   lede: string;
   intro: string;
+  practice_title: string;
+  practice_paragraphs: string[];
+  practice_headers: string[];
+  practice_rows: { title: string; href: string; suffix: string; year: string; rq: string; change: string }[];
+  practice_close: string;
   contact_title: string;
   contact_text: string;
   licences_title: string;
@@ -19,6 +24,35 @@ export default function AboutPage() {
       <h1>{copy.title}</h1>
       <p className="lede">{copy.lede}</p>
       <p>{copy.intro}</p>
+      <h2>{copy.practice_title}</h2>
+      {copy.practice_paragraphs.map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              {copy.practice_headers.map((header) => (
+                <th key={header}>{header}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {copy.practice_rows.map((row) => (
+              <tr key={row.href}>
+                <td data-label={copy.practice_headers[0]}>
+                  <a href={row.href}>{row.title}</a>
+                  {row.suffix}
+                </td>
+                <td data-label={copy.practice_headers[1]}>{row.year}</td>
+                <td data-label={copy.practice_headers[2]}>{row.rq}</td>
+                <td data-label={copy.practice_headers[3]}>{row.change}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>{copy.practice_close}</p>
       <h2>{copy.contact_title}</h2>
       <p>{copy.contact_text}</p>
       <h2>{copy.licences_title}</h2>
