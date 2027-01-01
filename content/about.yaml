@@ -1,6 +1,35 @@
 title: About
 lede: Replication Quotient is a modest project by me, a science loving farmer in Australia with a PhD in Ecology from the University of Canberra. My aim is to help to progress towards a post-replication-crisis science.
 intro: The aim is to help authors improve science by making papers easier to replicate. The benchmark to date scores how well Materials and Methods support the Results. It is offered as a tool for drafts and published papers, with the limitations described on the How RQ works page.
+practice_title: Practising what I preach
+practice_paragraphs:
+  - "I've run some of my own work through RQ: two published papers and an early preprint. I'm not claiming to be an expert in replication. I'm a science-loving farmer with a research background who thinks we can all make our methods easier to repeat, me included."
+  - "Where a score was lower, it was usually for ordinary reasons: a sampling date that wasn't stated, a method cited to another paper or a web page rather than written out, or data that never made it into a public repository. None of that makes the science wrong. It just makes it harder for someone else to check or build on."
+practice_headers:
+  - Paper
+  - Year
+  - RQ
+  - What I'd do differently
+practice_rows:
+  - title: "Who's your mama? Riverine hybridisation of threatened freshwater Trout Cod and Murray Cod"
+    href: https://doi.org/10.7717/peerj.2593
+    suffix: " (PeerJ)"
+    year: "2016"
+    rq: "89.7"
+    change: Write out the DArT genotyping pipeline rather than citing a web page, and report uncertainty more fully.
+  - title: Drift net performance for larval fish sampling in rivers
+    href: https://doi.org/10.7287/peerj.preprints.2416v1
+    suffix: " (PeerJ Preprints)"
+    year: "2016"
+    rq: "58.5"
+    change: Add a data statement, share the data, and give every sampling step in enough detail to repeat it.
+  - title: Multi-year pair-bonding in Murray cod
+    href: https://doi.org/10.7717/peerj.10460
+    suffix: " (PeerJ)"
+    year: "2020"
+    rq: "89.7"
+    change: Describe the DNA protocol in full instead of citing Couch & Young 2016, and justify the sample size.
+practice_close: "The benchmark average is 100, so there's room to improve in all three, most of all in the preprint. If RQ can show a gap in my own work, I hope it's useful for yours. And if you think the scoring got something wrong, please tell me, or better still, help improve it on GitHub."
 contact_title: Contact
 contact_text: A public contact address will be added here. Until then, this page is the placeholder for correspondence about the rubric, the site, or a correction to the benchmark notes.
 licences_title: Licences
