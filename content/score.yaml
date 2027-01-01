@@ -1,6 +1,6 @@
 title: Score a paper
 lede: Upload a PDF, DOCX or TXT, or paste the Materials and Methods and the Results. You can add a field-of-study and a DOI. The site returns an RQ, the criterion breakdown, the position against the benchmark, and suggestions.
-privacy: Uploaded drafts are not stored. The file or pasted text is processed in memory for this request only. That text is sent to the scoring model provider for this request (not to be used for training). A completed live score keeps only the time, the RQ and the rubric version. Paper content is not logged.
+privacy: Uploaded drafts are not stored. The file or pasted text is processed in memory and is not written to the database. That text is sent to the scoring model provider for this request (not to be used for training). The finished report is kept only until this page fetches it, and for at most one hour. A completed live score keeps only the time, the RQ and the rubric version. Paper content is not logged.
 demo_banner: "Demo mode. Live scoring is off. You can still run the form: the upload is discarded without being scored, and the site shows a worked example so you can see the report."
 file_label: Paper file
 file_help: PDF, DOCX or TXT, up to 8 MB.
@@ -22,6 +22,8 @@ doi_label: DOI (optional)
 doi_placeholder: 10.7717/peerj.1234
 submit: Get RQ score
 submit_busy: Scoring…
+score_progress: Scoring this paper. This can take a minute or two.
+score_timeout: Scoring took too long. The uploaded text was not stored. Please try again.
 example_button: Show worked example
 example_summary: Worked example text
 service_error: The score service could not be reached.

@@ -46,6 +46,8 @@ Other providers, when `RQ_MODEL_PROVIDER` is set: `openai`, `groq`, `openrouter`
 
 The home page counts replication quotients calculated, starting at the 200 benchmark papers and adding one for each successful live score. Each of those scores also appends the UTC time, the RQ and the rubric version. Uploaded drafts are not stored.
 
+A live score returns a job id straight away. The score page then checks that job until the report is ready. The job row holds only the status and, briefly, the finished report. It does not hold the paper text. The report is deleted after the page fetches it, or after one hour. Each job can add to the counter and the score log only once.
+
 Alan can download that log at `/score-log` with `RQ_SCORE_LOG_TOKEN`. Live scoring also uses `RQ_DAILY_SCORE_CAP` (default 100), `RQ_IP_HOURLY_LIMIT` (default 3) and `RQ_IP_DAILY_LIMIT` (default 10). Optional bot-check keys are `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. Without them, the form uses a honeypot and a timing check.
 
 ## Page copy

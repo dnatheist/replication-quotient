@@ -1,20 +1,19 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import rubricJson from "@/generated/rubric.json";
-import normsJson from "@/generated/norms.json";
 import { demoScore, DEMO_TEXT, DEMO_TITLE } from "@/lib/rq/demo";
-import { clipText, ExtractError, looksLikeTaxonomy, textFromUpload } from "@/lib/rq/extract";
+import { clipText, ExtractError, textFromUpload } from "@/lib/rq/extract";
 import { botProblem, clientIp, plausibilityProblem, turnstileOk, turnstileSiteKey } from "@/lib/rq/guard";
-import { followMethodLinks } from "@/lib/rq/links";
 import { MAX_PASTE_CHARS, MAX_UPLOAD_BYTES } from "@/lib/rq/limits";
-import { buildPrompt, modelConfigured, readPaperWithModel } from "@/lib/rq/model";
-import { scorePaper } from "@/lib/rq/score";
-import { checkLiveScoreLimits, countRejection, recordLiveScore } from "@/lib/score-store";
-import type { Norms, Rubric } from "@/lib/rq/types";
+import { modelConfigured } from "@/lib/rq/model";
+import { runScoreJob } from "@/lib/rq/run-score";
+import { createScoreJob } from "@/lib/score-jobs";
+import { checkLiveScoreLimits, countRejection } from "@/lib/score-store";
+import type { Rubric } from "@/lib/rq/types";
 
 export const runtime = "nodejs";
+export const maxDuration = 300;
 
 const rubric = rubricJson as Rubric;
-const norms = normsJson as Norms;
 
 export async function GET() {
   return NextResponse.json({
@@ -112,41 +111,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: limits.message }, { status: 429 });
     }
 
-    const links = await followMethodLinks(text);
-    const reading = await readPaperWithModel(buildPrompt(text, links, field, doi));
-    const taxonomy = reading.taxonomy || looksLikeTaxonomy(text);
-    const score = scorePaper(
-      {
-        checks: reading.checks,
-        descriptiveOrInferential: reading.descriptive_or_inferential,
-        openness: reading.openness,
-        field,
-        taxonomy,
-        notes: [
-          reading.notes,
-          `Study type read as ${reading.study_type}.`,
-          `Confidence: ${reading.confidence.rating}. ${reading.confidence.reason}`,
-          "This is one automated reading, not the three-rater median used in the benchmark. Use it to improve a draft.",
-        ].filter(Boolean),
-      },
-      rubric,
-      norms,
-    );
-
-    if (!score.out_of_scope) {
-      await recordLiveScore(score.rq, rubric.rubric_version);
-    }
-
-    return NextResponse.json({
-      demo: false,
-      stored: false,
-      field: field || null,
-      doi: doi || null,
-      study_type: reading.study_type,
-      openness_evidence: reading.openness.evidence,
-      sources: links.map(({ url, kind, status, note }) => ({ url, kind, status, note })),
-      score,
-    });
+    const jobId = await createScoreJob();
+    after(() => runScoreJob(jobId, text, field, doi));
+    return NextResponse.json({ job_id: jobId, status: "queued" }, { status: 202 });
   } catch (error) {
     if (error instanceof ExtractError) {
       if (error.status === 413) await countRejection("too_large").catch(() => undefined);
