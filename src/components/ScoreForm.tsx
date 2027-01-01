@@ -8,6 +8,8 @@ interface ScoreResponse {
   demo?: boolean;
   message?: string;
   error?: string;
+  job_id?: string;
+  status?: string;
   score?: ScoreResult;
   sources?: { url: string; kind: string; status: string; note?: string }[];
   example?: { title: string; text: string; score: ScoreResult };
@@ -32,6 +34,8 @@ export interface ScoreCopy {
   doi_placeholder: string;
   submit: string;
   submit_busy: string;
+  score_progress: string;
+  score_timeout: string;
   example_button: string;
   example_summary: string;
   service_error: string;
@@ -48,6 +52,7 @@ export function ScoreForm({ copy, report }: { copy: ScoreCopy; report: ReportCop
   const [exampleText, setExampleText] = useState("");
   const [startedAt, setStartedAt] = useState("");
   const [turnstileKey, setTurnstileKey] = useState("");
+  const [progress, setProgress] = useState("");
 
   useEffect(() => {
     fetch("/api/score")
@@ -66,13 +71,19 @@ export function ScoreForm({ copy, report }: { copy: ScoreCopy; report: ReportCop
     setBusy(true);
     setError("");
     setResult(null);
+    setProgress("");
     const form = event.currentTarget;
     const data = new FormData(form);
     try {
       const response = await fetch("/api/score", { method: "POST", body: data });
       const body = (await response.json()) as ScoreResponse;
-      if (!response.ok) {
+      if (!response.ok && response.status !== 202) {
         setError(body.error || copy.score_error);
+      } else if (body.job_id) {
+        setProgress(copy.score_progress);
+        const finished = await pollScoreJob(body.job_id, copy.score_timeout, copy.score_error_unstored);
+        if (finished.error || !finished.score) setError(finished.error || copy.score_error);
+        else setResult(finished);
       } else {
         setResult(body);
       }
@@ -80,6 +91,7 @@ export function ScoreForm({ copy, report }: { copy: ScoreCopy; report: ReportCop
       setError(copy.score_error_unstored);
     } finally {
       setBusy(false);
+      setProgress("");
     }
   }
 
@@ -158,6 +170,12 @@ export function ScoreForm({ copy, report }: { copy: ScoreCopy; report: ReportCop
         </details>
       ) : null}
 
+      {progress ? (
+        <p className="banner" role="status">
+          {progress}
+        </p>
+      ) : null}
+
       {error ? (
         <p className="banner warn" role="alert">
           {error}
@@ -169,6 +187,22 @@ export function ScoreForm({ copy, report }: { copy: ScoreCopy; report: ReportCop
       ) : null}
     </>
   );
+}
+
+async function pollScoreJob(jobId: string, timeoutMessage: string, lostMessage: string): Promise<ScoreResponse> {
+  const deadline = Date.now() + 5 * 60 * 1000;
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    const response = await fetch(`/api/score/${jobId}`);
+    const body = (await response.json()) as ScoreResponse;
+    if (body.status === "queued" || body.status === "running") continue;
+    if (!response.ok || body.status === "failed" || body.error) {
+      return { error: body.error || lostMessage };
+    }
+    if (body.score) return body;
+    return { error: lostMessage };
+  }
+  return { error: timeoutMessage };
 }
 
 function Turnstile({ siteKey }: { siteKey: string }) {

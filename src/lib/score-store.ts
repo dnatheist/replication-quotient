@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { sql } from "@/lib/db";
+import { sql, type SqlQuery } from "@/lib/db";
 
 export const BENCHMARK_SCORE_BASE = 200;
 
@@ -33,12 +33,17 @@ export async function displayedScoreCount(): Promise<number> {
   return BENCHMARK_SCORE_BASE + Number(rows[0]?.live_scores ?? 0);
 }
 
-export async function recordLiveScore(rq: number, rubricVersion: string, scoredAt = new Date()): Promise<void> {
-  await sql(
+export async function recordLiveScore(
+  rq: number,
+  rubricVersion: string,
+  scoredAt = new Date(),
+  query: SqlQuery = sql,
+): Promise<void> {
+  await query(
     "insert into score_log (scored_at, rq, rubric_version) values ($1, $2, $3)",
     [scoredAt.toISOString(), rq.toFixed(1), rubricVersion],
   );
-  await sql("update score_counter set live_scores = live_scores + 1 where id = 1");
+  await query("update score_counter set live_scores = live_scores + 1 where id = 1");
 }
 
 export async function scoreLogCsv(): Promise<string> {
