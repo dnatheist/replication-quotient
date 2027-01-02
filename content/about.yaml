@@ -30,8 +30,6 @@ practice_rows:
     rq: "89.7"
     change: Describe the DNA protocol in full instead of citing Couch & Young 2016, and justify the sample size.
 practice_close: "The benchmark average is 100, so there's room to improve in all three, most of all in the preprint. If RQ can show a gap in my own work, I hope it's useful for yours. And if you think the scoring got something wrong, please tell me, or better still, help improve it on GitHub."
-contact_title: Contact
-contact_text: A public contact address will be added here. Until then, this page is the placeholder for correspondence about the rubric, the site, or a correction to the benchmark notes.
 licences_title: Licences
 licences_text: Code is offered under the MIT licence. The rubric and documentation are offered under CC BY 4.0. Alan may change either licence before the public repository is released.
 support_title: Support and contact
