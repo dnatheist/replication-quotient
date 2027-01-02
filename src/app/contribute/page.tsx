@@ -14,6 +14,10 @@ interface ContributeContent {
   contact_note: string;
   repo_url: string;
   repo_label: string;
+  support_title: string;
+  support_before: string;
+  support_kofi_label: string;
+  support_kofi_url: string;
 }
 
 export const metadata = { title: "Contribute" };
@@ -39,6 +43,13 @@ export default function ContributePage() {
       <p>
         {copy.contact_note}{" "}
         <a href={copy.repo_url}>{copy.repo_label}</a>
+      </p>
+      <h2>{copy.support_title}</h2>
+      <p>
+        {copy.support_before}
+        <a href={copy.support_kofi_url} target="_blank" rel="noopener">
+          {copy.support_kofi_label}
+        </a>
       </p>
     </>
   );

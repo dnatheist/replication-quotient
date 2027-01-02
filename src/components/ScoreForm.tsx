@@ -53,6 +53,17 @@ export function ScoreForm({ copy, report }: { copy: ScoreCopy; report: ReportCop
   const [startedAt, setStartedAt] = useState("");
   const [turnstileKey, setTurnstileKey] = useState("");
   const [progress, setProgress] = useState("");
+  const [paperTitle, setPaperTitle] = useState("");
+
+  useEffect(() => {
+    if (!result?.score) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [result]);
 
   useEffect(() => {
     fetch("/api/score")
@@ -74,6 +85,8 @@ export function ScoreForm({ copy, report }: { copy: ScoreCopy; report: ReportCop
     setProgress("");
     const form = event.currentTarget;
     const data = new FormData(form);
+    const file = data.get("file");
+    setPaperTitle(file instanceof File && file.name ? file.name.replace(/\.[^.]+$/, "") : "");
     try {
       const response = await fetch("/api/score", { method: "POST", body: data });
       const body = (await response.json()) as ScoreResponse;
@@ -102,6 +115,7 @@ export function ScoreForm({ copy, report }: { copy: ScoreCopy; report: ReportCop
       const response = await fetch("/api/score");
       const body = (await response.json()) as ScoreResponse;
       if (body.example) {
+        setPaperTitle(body.example.title);
         setResult({
           demo: true,
           message: copy.example_message,
@@ -124,7 +138,7 @@ export function ScoreForm({ copy, report }: { copy: ScoreCopy; report: ReportCop
       </p>
       {demo ? <p className="banner warn">{copy.demo_banner}</p> : null}
 
-      <form className="panel" onSubmit={onSubmit}>
+      <form className="panel score-form" onSubmit={onSubmit}>
         <label htmlFor="file">{copy.file_label}</label>
         <input id="file" name="file" type="file" accept=".pdf,.docx,.txt,application/pdf,text/plain" />
         <p className="help">{copy.file_help}</p>
@@ -183,7 +197,7 @@ export function ScoreForm({ copy, report }: { copy: ScoreCopy; report: ReportCop
       ) : null}
 
       {result?.score ? (
-        <ScoreReport score={result.score} demo={result.demo} message={result.message} sources={result.sources} copy={report} />
+        <ScoreReport score={result.score} demo={result.demo} message={result.message} sources={result.sources} copy={report} title={paperTitle} />
       ) : null}
     </>
   );

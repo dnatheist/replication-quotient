@@ -15,3 +15,7 @@ weights_note: Please do not change the criterion weights in a drive-by edit. Wei
 contact_note: Open a pull request at the GitHub repository.
 repo_url: https://github.com/dnatheist/replication-quotient
 repo_label: dnatheist/replication-quotient
+support_title: Support
+support_before: "Each score costs a few cents in AI fees. If RQ helped you, you can help keep it free: "
+support_kofi_label: Buy me a coffee on Ko-fi
+support_kofi_url: https://ko-fi.com/replicationq
