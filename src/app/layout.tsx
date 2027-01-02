@@ -21,6 +21,11 @@ interface SiteContent {
   nav_label: string;
   nav: { href: string; label: string }[];
   footer: string;
+  footer_support: string;
+  footer_kofi_label: string;
+  footer_kofi_url: string;
+  footer_x_label: string;
+  footer_x_url: string;
   metadata_description: string;
 }
 
@@ -55,7 +60,19 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {children}
         </main>
         <footer className="site-footer">
-          <div className="wrap">{site.footer}</div>
+          <div className="wrap">
+            <p>{site.footer}</p>
+            <p>
+              {site.footer_support}{" "}
+              <a href={site.footer_kofi_url} target="_blank" rel="noopener">
+                {site.footer_kofi_label}
+              </a>
+              {" · "}
+              <a href={site.footer_x_url} target="_blank" rel="noopener">
+                {site.footer_x_label}
+              </a>
+            </p>
+          </div>
         </footer>
       </body>
     </html>
