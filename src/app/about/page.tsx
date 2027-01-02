@@ -9,8 +9,6 @@ interface AboutContent {
   practice_headers: string[];
   practice_rows: { title: string; href: string; suffix: string; year: string; rq: string; change: string }[];
   practice_close: string;
-  contact_title: string;
-  contact_text: string;
   licences_title: string;
   licences_text: string;
   support_title: string;
@@ -63,8 +61,6 @@ export default function AboutPage() {
         </table>
       </div>
       <p>{copy.practice_close}</p>
-      <h2>{copy.contact_title}</h2>
-      <p>{copy.contact_text}</p>
       <h2>{copy.licences_title}</h2>
       <p>{copy.licences_text}</p>
       <h2>{copy.support_title}</h2>
