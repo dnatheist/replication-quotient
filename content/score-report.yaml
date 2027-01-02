@@ -19,3 +19,8 @@ suggestions_title: Suggestions, most useful first
 no_suggestions: No missed or partial checks. Keep the same standard if you add analyses or supplements.
 links_title: Links considered
 notes_title: Notes
+save_pdf: Save as PDF
+print_core: Core score
+print_date: Date
+print_rubric: Rubric
+print_footer: Scored at replication.info

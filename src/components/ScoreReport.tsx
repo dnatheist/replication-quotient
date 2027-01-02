@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import type { ScoreResult } from "@/lib/rq/types";
 
 export interface ReportCopy {
@@ -22,6 +25,11 @@ export interface ReportCopy {
   no_suggestions: string;
   links_title: string;
   notes_title: string;
+  save_pdf: string;
+  print_core: string;
+  print_date: string;
+  print_rubric: string;
+  print_footer: string;
 }
 
 export function ScoreReport({
@@ -30,13 +38,16 @@ export function ScoreReport({
   message,
   sources,
   copy,
+  title,
 }: {
   score: ScoreResult;
   demo?: boolean;
   message?: string;
   sources?: { url: string; kind: string; status: string; note?: string }[];
   copy: ReportCopy;
+  title?: string;
 }) {
+  const [scoredOn] = useState(() => new Date().toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" }));
   const levelName: Record<string, string> = {
     full: copy.level_full,
     two_thirds: copy.level_two_thirds,
@@ -44,17 +55,53 @@ export function ScoreReport({
     zero: copy.level_zero,
   };
 
+  const printHeader = (
+    <header className="print-only print-header">
+      {title ? <h1>{title}</h1> : null}
+      {score.out_of_scope ? null : (
+        <>
+          <p>
+            RQ {score.rq.toFixed(1)}
+          </p>
+          <p>
+            {copy.print_core} {score.core} / 100
+          </p>
+        </>
+      )}
+      <p>
+        {copy.print_date} {scoredOn}
+      </p>
+      <p>
+        {copy.print_rubric} {score.rubric_version}
+      </p>
+    </header>
+  );
+  const printActions = (
+    <>
+      <p className="no-print">
+        <button className="button secondary" type="button" onClick={() => window.print()}>
+          {copy.save_pdf}
+        </button>
+      </p>
+    </>
+  );
+
   if (score.out_of_scope) {
     return (
       <section className="panel" aria-live="polite">
+        {printHeader}
         <h2>{copy.out_of_scope}</h2>
         <p>{score.out_of_scope_reason}</p>
+        {printActions}
+        <p className="print-only print-footer">{copy.print_footer}</p>
       </section>
     );
   }
 
   return (
     <section aria-live="polite">
+      {printHeader}
+      {printActions}
       {demo ? (
         <p className="banner warn">
           <strong>{copy.demo_mode}</strong> {message || copy.demo_fallback}
@@ -173,6 +220,7 @@ export function ScoreReport({
           </ul>
         </>
       ) : null}
+      <p className="print-only print-footer">{copy.print_footer}</p>
     </section>
   );
 }
