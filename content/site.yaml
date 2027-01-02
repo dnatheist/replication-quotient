@@ -20,4 +20,9 @@ nav:
   - href: /about
     label: About
 footer: Replication Quotient helps authors make papers easier to repeat. Uploaded drafts are scored in memory and not stored. Text is sent to the scoring model provider for that request. Rubric and documentation are offered under CC BY 4.0; code under MIT.
+footer_support: "Each score costs a few cents in AI fees. If RQ helped you, you can help keep it free:"
+footer_kofi_label: Buy me a coffee on Ko-fi
+footer_kofi_url: https://ko-fi.com/replicationq
+footer_x_label: "@ReplicationQ"
+footer_x_url: https://x.com/ReplicationQ
 metadata_description: Score a paper's methods and results for replicability, and get practical suggestions. Open science, open data and open publishing.

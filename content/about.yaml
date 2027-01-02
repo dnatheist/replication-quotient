@@ -34,3 +34,13 @@ contact_title: Contact
 contact_text: A public contact address will be added here. Until then, this page is the placeholder for correspondence about the rubric, the site, or a correction to the benchmark notes.
 licences_title: Licences
 licences_text: Code is offered under the MIT licence. The rubric and documentation are offered under CC BY 4.0. Alan may change either licence before the public repository is released.
+support_title: Support and contact
+support_before: "RQ is free, and each score costs a few cents in AI fees. You can support it on "
+support_kofi_label: Ko-fi
+support_kofi_url: https://ko-fi.com/replicationq
+support_middle: ". Follow updates on X at "
+support_x_label: "@ReplicationQ"
+support_x_url: https://x.com/ReplicationQ
+support_email_before: ", or email "
+support_email: hello@replication.info
+support_after: "."
